@@ -52,15 +52,9 @@ namespace MyNotes10.Views
             {
                 Logo.Visibility = MySplitView.IsPaneOpen ? Visibility.Visible : Visibility.Collapsed;
 
-                if (!MySplitView.IsPaneOpen && MySplitView.DisplayMode == SplitViewDisplayMode.CompactOverlay)
-                {
-                    App.IsMenuVisible = true;                    
-                }
-                else
-                {  
-                    App.IsMenuVisible = MySplitView.IsPaneOpen;
-                }
-               
+                App.IsMenuVisible = MySplitView.IsPaneOpen;
+                UpdateHamburgerBackground();
+
 
                 //QuitaLogoSiApaisado();
                 //string x = MySplitView.IsPaneOpen ? "Sí" : "No";
@@ -124,10 +118,27 @@ namespace MyNotes10.Views
             }
         }
 
+        private void UpdateHamburgerBackground()
+        {
+            if (MySplitView.IsPaneOpen)
+            {
+                HamburgerButton.Background = new Windows.UI.Xaml.Media.SolidColorBrush(Windows.UI.Colors.Transparent);
+            }
+            else
+            {
+                object background;
+                if (Application.Current.Resources.TryGetValue("SystemControlBackgroundBaseLowBrush", out background))
+                {
+                    HamburgerButton.Background = background as Windows.UI.Xaml.Media.Brush;
+                }
+            }
+        }
+
         // Open or close the splitview panel through Hamburger button.
         private void HamburgerButton_Click(object sender, RoutedEventArgs e)
         {
             MySplitView.IsPaneOpen = !MySplitView.IsPaneOpen;
+            UpdateHamburgerBackground();
             if (MySplitView.IsPaneOpen)
             {
                 Logo.Visibility = Visibility.Visible;

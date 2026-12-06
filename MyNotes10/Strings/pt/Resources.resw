@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -284,5 +284,53 @@
   <data name="Privacy" xml:space="preserve">
     <value>Privacidade</value>
     <comment>Menu</comment>
+  </data>
+  <data name="ParentNone" xml:space="preserve">
+    <value>(Sem nota principal)</value>
+  </data>
+  <data name="cmdBtnDelete.Label" xml:space="preserve">
+    <value>Excluir</value>
+  </data>
+  <data name="MenuPapelera" xml:space="preserve">
+    <value>Lixeira</value>
+  </data>
+  <data name="GN_Parent.Header" xml:space="preserve">
+    <value>Nota principal</value>
+  </data>
+  <data name="cmdBtnSave.Label" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="CategoryAll" xml:space="preserve">
+    <value>Todas as categorias</value>
+  </data>
+  <data name="cmdBtnBack.Label" xml:space="preserve">
+    <value>Voltar</value>
+  </data>
+  <data name="cmdBtnMail.Label" xml:space="preserve">
+    <value>Enviar por e-mail</value>
+  </data>
+  <data name="cmdBtnPin.Label" xml:space="preserve">
+    <value>Fixar em Iniciar</value>
+  </data>
+  <data name="MsgSaveBeforeSend" xml:space="preserve">
+    <value>Antes de enviar a nota, você deve salvá-la.</value>
+  </data>
+  <data name="ExitTrash" xml:space="preserve">
+    <value>Sair da lixeira</value>
+  </data>
+  <data name="MsgPinSuccess" xml:space="preserve">
+    <value>A nota foi fixada com sucesso no menu Iniciar.</value>
+  </data>
+  <data name="MenuSubnota" xml:space="preserve">
+    <value>Subnota</value>
+  </data>
+  <data name="GN_Category.Header" xml:space="preserve">
+    <value>Categoria</value>
+  </data>
+  <data name="MenuEnviarDatos" xml:space="preserve">
+    <value>Enviar dados</value>
+  </data>
+  <data name="MsgSaveBeforePin" xml:space="preserve">
+    <value>Antes de fixar a nota, você deve salvá-la.</value>
   </data>
 </root>

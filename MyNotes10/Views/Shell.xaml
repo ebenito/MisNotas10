@@ -163,11 +163,11 @@
         <!-- Hamburger Button -->
         <Button x:Name="HamburgerButton"
                 FontFamily="Segoe MDL2 Assets"
-                Content="&#xE700;"
-                Width="40"
-                Height="40"
+                Content="&#xE700;"                
+                Width="52"
+                Height="49.3"
                 Background="Transparent"
-                Foreground="OrangeRed"
+                Foreground="White"
                 VerticalAlignment="Top"
                 BorderThickness="0"
                 Click="HamburgerButton_Click"  />

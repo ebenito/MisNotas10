@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -268,5 +268,116 @@
   <data name="ResourceFlowDirection" xml:space="preserve">
     <value>LeftToRight</value>
     <comment>GENERAL</comment>
+  </data>
+  <data name="ParentNone" xml:space="preserve">
+    <value>(Ei ylätason muistiinpanoa)</value>
+  </data>
+  <data name="cmdBtnDelete.Label" xml:space="preserve">
+    <value>Poista</value>
+  </data>
+  <data name="MenuPapelera" xml:space="preserve">
+    <value>Roskakori</value>
+  </data>
+  <data name="GN_Parent.Header" xml:space="preserve">
+    <value>Ylätason muistiinpano</value>
+  </data>
+  <data name="cmdBtnSave.Label" xml:space="preserve">
+    <value>Tallenna</value>
+  </data>
+  <data name="CategoryAll" xml:space="preserve">
+    <value>Kaikki luokat</value>
+  </data>
+  <data name="cmdBtnBack.Label" xml:space="preserve">
+    <value>Takaisin</value>
+  </data>
+  <data name="cmdBtnMail.Label" xml:space="preserve">
+    <value>Lähetä sähköpostilla</value>
+  </data>
+  <data name="cmdBtnPin.Label" xml:space="preserve">
+    <value>Kiinnitä Käynnistys-valikkoon</value>
+  </data>
+  <data name="MsgSaveBeforeSend" xml:space="preserve">
+    <value>Tallenna muistiinpano ennen lähettämistä.</value>
+  </data>
+  <data name="ExitTrash" xml:space="preserve">
+    <value>Poistu roskakorista</value>
+  </data>
+  <data name="MsgPinSuccess" xml:space="preserve">
+    <value>Muistiinpano kiinnitettiin onnistuneesti aloitusvalikkoon.</value>
+  </data>
+  <data name="MenuSubnota" xml:space="preserve">
+    <value>Alimuistiinpano</value>
+  </data>
+  <data name="GN_Category.Header" xml:space="preserve">
+    <value>Luokka</value>
+  </data>
+  <data name="MenuEnviarDatos" xml:space="preserve">
+    <value>Lähetä tiedot</value>
+  </data>
+  <data name="MsgSaveBeforePin" xml:space="preserve">
+    <value>Tallenna muistiinpano ennen kiinnittämistä.</value>
+  </data>
+  <data name="B_Aleman.Content" xml:space="preserve">
+    <value>Saksa</value>
+  </data>
+  <data name="B_Arabe.Content" xml:space="preserve">
+    <value>Arabia</value>
+  </data>
+  <data name="B_Espanol.Content" xml:space="preserve">
+    <value>espanja</value>
+  </data>
+  <data name="B_Frances.Content" xml:space="preserve">
+    <value>Ranska</value>
+  </data>
+  <data name="B_Ingles.Content" xml:space="preserve">
+    <value>Englanti</value>
+  </data>
+  <data name="B_Catalan.Content" xml:space="preserve">
+    <value>katalaani</value>
+  </data>
+  <data name="B_Fines.Content" xml:space="preserve">
+    <value>Suomi</value>
+  </data>
+  <data name="B_Italiano.Content" xml:space="preserve">
+    <value>Italia</value>
+  </data>
+  <data name="B_Ucraniano.Content" xml:space="preserve">
+    <value>Ukraina</value>
+  </data>
+  <data name="MsgAlertBorraNota" xml:space="preserve">
+    <value>Oletko varma, että haluat poistaa valitun muistiinpanon?</value>
+  </data>
+  <data name="MsgNoNotaEditarNoAbre" xml:space="preserve">
+    <value>Et ole valinnut mitään huomaa.</value>
+  </data>
+  <data name="B_BorrarNota" xml:space="preserve">
+    <value>Poista Huomautus</value>
+  </data>
+  <data name="B_EditarNota" xml:space="preserve">
+    <value>Muokkaushuomautus</value>
+  </data>
+  <data name="B_Chino.Content" xml:space="preserve">
+    <value>kiina</value>
+  </data>
+  <data name="B_Hindi.Content" xml:space="preserve">
+    <value>hindi</value>
+  </data>
+  <data name="B_Japones.Content" xml:space="preserve">
+    <value>japani</value>
+  </data>
+  <data name="B_Portugues.Content" xml:space="preserve">
+    <value>portugali</value>
+  </data>
+  <data name="B_Ruso.Content" xml:space="preserve">
+    <value>venäjä</value>
+  </data>
+  <data name="MsgTrial" xml:space="preserve">
+    <value>Kanssa kokeiluversio voit luoda vain kolme muistiinpanoa. Haluatko ostaa täyden version ilman rajoituksia?</value>
+  </data>
+  <data name="TituloTrial" xml:space="preserve">
+    <value>Kokeiluversio </value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>Tietosuoja</value>
   </data>
 </root>

@@ -10,8 +10,10 @@ using System.IO;
 using System.IO.IsolatedStorage;
 using System.Linq;
 using System.Runtime.InteropServices.WindowsRuntime;
+using System.Threading.Tasks;
 using Windows.Foundation;
 using Windows.Foundation.Collections;
+using Windows.Storage;
 using Windows.System;
 using Windows.UI.Core;
 using Windows.UI.Popups;
@@ -199,7 +201,7 @@ namespace MyNotes10.Views
 
                 if ((int)result.Id == 0)
                 {
-                    BrowseSubfolder(_folderPath);
+                    await BrowseSubfolder(_folderPath);
                 }
                 else if ((int)result.Id == 2)
                 {
@@ -207,7 +209,7 @@ namespace MyNotes10.Views
                 }
                 else
                 {
-                    RestauraDB();
+                    await RestauraDB();
                 }
             }
             catch (Exception ex)
@@ -217,7 +219,7 @@ namespace MyNotes10.Views
             }
         }
 
-        private async void BrowseSubfolder(string FolderPathText)
+        private async Task BrowseSubfolder(string FolderPathText)
         {
             if (string.IsNullOrEmpty(FolderPathText))
             {
@@ -252,6 +254,7 @@ namespace MyNotes10.Views
             {
                 var dialog = new MessageDialog(traduce("MsgNoEncontrado") + " " + FolderPathText);
                 await dialog.ShowAsync();
+                ShowBusy(false);
             }
             else
             {
@@ -267,19 +270,31 @@ namespace MyNotes10.Views
                 //    });
 
                 _numNotes = children.Count;
+                _nNote = 0;
                 T_Info.Text = _numNotes + " " + traduce("MsgCantNotasEncontradas");
+
+                using (IsolatedStorageFile isoFile = IsolatedStorageFile.GetUserStoreForApplication())
+                {
+                    if (isoFile.DirectoryExists("MyNotes"))
+                    {
+                        foreach (var oldFile in isoFile.GetFileNames("MyNotes/*.txt"))
+                        {
+                            isoFile.DeleteFile(Path.Combine("MyNotes", oldFile));
+                        }
+                    }
+                }
 
                 foreach (var child in children)
                 {
                     _nNote += 1;
-                    DownloadFile("MyNotes/" + child.Name);
+                    await DownloadFile("MyNotes/" + child.Name);
                 }
 
-                //ShowBusy(false);
+                await CreaNotasDeArchivosTextoAlmacenamientoAislado();
             }
         }
 
-        private async void DownloadFile(string DownloadFilePathText)
+        private async Task DownloadFile(string DownloadFilePathText)
         {
             if (string.IsNullOrEmpty(DownloadFilePathText))
             {
@@ -349,6 +364,8 @@ namespace MyNotes10.Views
                 FileAccess.Write,
                 isoFile))
             {
+                isoStream.SetLength(0);
+
                 using (var writer = new BinaryWriter(isoStream))
                 {
                     contentStream.Position = 0;
@@ -367,15 +384,11 @@ namespace MyNotes10.Views
                 }
             }
 
-            //var successDialog = new MessageDialog("Done saving the file!", "Success");
-            //await successDialog.ShowAsync();
-            CreaNotasDeArchivosTextoAlmacenamientoAislado();
-
-           // ShowBusy(false);
+            // ShowBusy(false);
         }
 
 
-        private async void CreaNotasDeArchivosTextoAlmacenamientoAislado()
+        private async Task CreaNotasDeArchivosTextoAlmacenamientoAislado()
         {
             try
             {
@@ -438,7 +451,10 @@ namespace MyNotes10.Views
                                             Fecha = fecha,
                                             Detalle = detalle,
                                             FSize = fsize,
-                                            CFondo = "#ED341D"
+                                            CFondo = "#ED341D",
+                                            Categoria = "General",
+                                            ParentId = 0,
+                                            IsDeleted = false
                                         };
 
                                         //conn.InsertOrReplace(new Nota() { Asunto=asunto, Detalle = detalle, Fecha = fecha, FSize = fsize, CFondo = "#ED341D" }, typeof(Nota));
@@ -470,10 +486,15 @@ namespace MyNotes10.Views
                         T_ProgRestaura.Text = traduce("MsgFinalizado");
                         System.Diagnostics.Debug.WriteLine("Finalizado");
                     }
+                    else
+                    {
+                        ShowBusy(false);
+                    }
                 }
             }
             catch (Exception ex)
             {
+                ShowBusy(false);
                 var successDialog = new MessageDialog(traduce("MsgErrorGeneral") + " " + ex.Message, traduce("NameApp"));
                 await successDialog.ShowAsync();
             }
@@ -563,7 +584,7 @@ namespace MyNotes10.Views
             }
         }
 
-        private async void RestauraDB()
+        private async Task RestauraDB()
         {
             var folder = await _service.GetSpecialFolder(OneDriveSimple.Request.SpecialFolder.AppRoot);
             string rpath = "Storage.sqlite";
@@ -617,40 +638,194 @@ namespace MyNotes10.Views
                 return;
             }
             
-            // Save the retrieved stream to the local drive            
-            IsolatedStorageFile isoFile;
-            isoFile = IsolatedStorageFile.GetUserStoreForApplication();
+            // Save backup database into a temporary file and merge with current DB.
+            var localFolder = ApplicationData.Current.LocalFolder;
+            var tempDbFile = await localFolder.CreateFileAsync("Storage.restore.sqlite", CreationCollisionOption.ReplaceExisting);
 
-            // Open or create a writable file.
-            using (IsolatedStorageFileStream isoStream =
-                new IsolatedStorageFileStream(Path.Combine("", foundFile.Name),
-                FileMode.OpenOrCreate,
-                FileAccess.Write,
-                isoFile))
+            using (var destination = await tempDbFile.OpenStreamForWriteAsync())
             {
-                using (var writer = new BinaryWriter(isoStream))
-                {
-                    contentStream.Position = 0;
-
-                    using (var reader = new BinaryReader(contentStream))
-                    {
-                        byte[] bytes;
-
-                        do
-                        {
-                            bytes = reader.ReadBytes(1024);
-                            writer.Write(bytes);
-                        }
-                        while (bytes.Length == 1024);
-                    }
-                }
+                destination.SetLength(0);
+                contentStream.Position = 0;
+                await contentStream.CopyToAsync(destination);
+                await destination.FlushAsync();
             }
+
+            MergeNotasFromBackupDatabase(tempDbFile.Path, App.DbConnectionString);
 
             var successDialog = new MessageDialog(traduce("MsgRestauracionFin"), traduce("NameApp"));
             await successDialog.ShowAsync();
             ShowBusy(false);
         }
 
+
+        private void MergeNotasFromBackupDatabase(string sourceDbPath, string targetDbPath)
+        {
+            EnsureRestoredDatabaseSchema(targetDbPath);
+
+            var sourceNotas = ReadNotasFromDatabase(sourceDbPath);
+            if (sourceNotas.Count == 0)
+            {
+                return;
+            }
+
+            using (var targetConn = new SQLiteConnection(new SQLitePlatformWinRT(), targetDbPath))
+            {
+                var targetNotas = targetConn.Table<Nota>().ToList();
+                var sourceToTargetIdMap = new Dictionary<int, int>();
+
+                foreach (var sourceNota in sourceNotas)
+                {
+                    var asunto = sourceNota.Asunto ?? string.Empty;
+                    var detalle = sourceNota.Detalle ?? string.Empty;
+
+                    var existing = targetNotas.FirstOrDefault(n =>
+                        string.Equals(n.Asunto ?? string.Empty, asunto, StringComparison.Ordinal) &&
+                        string.Equals(n.Detalle ?? string.Empty, detalle, StringComparison.Ordinal));
+
+                    if (existing == null)
+                    {
+                        var newNota = new Nota
+                        {
+                            Asunto = asunto,
+                            Detalle = detalle,
+                            Fecha = sourceNota.Fecha,
+                            FSize = sourceNota.FSize > 0 ? sourceNota.FSize : 15,
+                            CFondo = string.IsNullOrWhiteSpace(sourceNota.CFondo) ? "#ED341D" : sourceNota.CFondo,
+                            Categoria = string.IsNullOrWhiteSpace(sourceNota.Categoria) ? "General" : sourceNota.Categoria,
+                            ParentId = 0,
+                            IsDeleted = sourceNota.IsDeleted
+                        };
+
+                        targetConn.Insert(newNota);
+                        targetNotas.Add(newNota);
+
+                        if (sourceNota.Id > 0)
+                        {
+                            sourceToTargetIdMap[sourceNota.Id] = newNota.Id;
+                        }
+                    }
+                    else
+                    {
+                        existing.Fecha = sourceNota.Fecha;
+                        existing.FSize = sourceNota.FSize > 0 ? sourceNota.FSize : existing.FSize;
+                        existing.CFondo = string.IsNullOrWhiteSpace(sourceNota.CFondo) ? existing.CFondo : sourceNota.CFondo;
+                        existing.Categoria = string.IsNullOrWhiteSpace(sourceNota.Categoria) ? existing.Categoria : sourceNota.Categoria;
+                        existing.IsDeleted = sourceNota.IsDeleted;
+
+                        targetConn.Update(existing);
+
+                        if (sourceNota.Id > 0)
+                        {
+                            sourceToTargetIdMap[sourceNota.Id] = existing.Id;
+                        }
+                    }
+                }
+
+                foreach (var sourceNota in sourceNotas.Where(n => n.ParentId > 0 && n.Id > 0))
+                {
+                    if (!sourceToTargetIdMap.TryGetValue(sourceNota.Id, out var targetId))
+                    {
+                        continue;
+                    }
+
+                    var mappedParentId = sourceToTargetIdMap.TryGetValue(sourceNota.ParentId, out var parentId)
+                        ? parentId
+                        : 0;
+
+                    if (mappedParentId == targetId)
+                    {
+                        mappedParentId = 0;
+                    }
+
+                    var targetNota = targetConn.Find<Nota>(targetId);
+                    if (targetNota != null && targetNota.ParentId != mappedParentId)
+                    {
+                        targetNota.ParentId = mappedParentId;
+                        targetConn.Update(targetNota);
+                    }
+                }
+            }
+        }
+
+        private List<Nota> ReadNotasFromDatabase(string dbPath)
+        {
+            using (var conn = new SQLiteConnection(new SQLitePlatformWinRT(), dbPath))
+            {
+                var columns = new HashSet<string>(
+                    conn.Query<SQLiteTableColumnInfo>("PRAGMA table_info(Nota);").Select(c => c.name),
+                    StringComparer.OrdinalIgnoreCase);
+
+                if (!columns.Contains("Id") || !columns.Contains("Asunto") || !columns.Contains("Detalle"))
+                {
+                    return new List<Nota>();
+                }
+
+                var sql = "SELECT Id, Asunto, Detalle, Fecha, FSize, CFondo";
+                sql += columns.Contains("Categoria") ? ", Categoria" : ", '' AS Categoria";
+                sql += columns.Contains("ParentId") ? ", ParentId" : ", 0 AS ParentId";
+                sql += columns.Contains("IsDeleted") ? ", IsDeleted" : ", 0 AS IsDeleted";
+                sql += " FROM Nota";
+
+                var rows = conn.Query<NotaBackupRow>(sql);
+                return rows.Select(r => new Nota
+                {
+                    Id = r.Id,
+                    Asunto = r.Asunto,
+                    Detalle = r.Detalle,
+                    Fecha = r.Fecha,
+                    FSize = r.FSize,
+                    CFondo = r.CFondo,
+                    Categoria = string.IsNullOrWhiteSpace(r.Categoria) ? "General" : r.Categoria,
+                    ParentId = r.ParentId,
+                    IsDeleted = r.IsDeleted != 0
+                }).ToList();
+            }
+        }
+
+        private void EnsureRestoredDatabaseSchema(string dbPath)
+        {
+            using (var conn = new SQLiteConnection(new SQLitePlatformWinRT(), dbPath))
+            {
+                conn.CreateTable<Nota>();
+
+                var columns = new HashSet<string>(
+                    conn.Query<SQLiteTableColumnInfo>("PRAGMA table_info(Nota);").Select(c => c.name),
+                    StringComparer.OrdinalIgnoreCase);
+
+                EnsureColumn(conn, columns, "Categoria", "ALTER TABLE Nota ADD COLUMN Categoria TEXT;");
+                EnsureColumn(conn, columns, "ParentId", "ALTER TABLE Nota ADD COLUMN ParentId INTEGER NOT NULL DEFAULT 0;");
+                EnsureColumn(conn, columns, "IsDeleted", "ALTER TABLE Nota ADD COLUMN IsDeleted INTEGER NOT NULL DEFAULT 0;");
+
+                conn.Execute("UPDATE Nota SET Categoria = 'General' WHERE Categoria IS NULL OR TRIM(Categoria) = ''; ");
+            }
+        }
+
+        private static void EnsureColumn(SQLiteConnection conn, HashSet<string> columns, string columnName, string sql)
+        {
+            if (!columns.Contains(columnName))
+            {
+                conn.Execute(sql);
+                columns.Add(columnName);
+            }
+        }
+
+        private class SQLiteTableColumnInfo
+        {
+            public string name { get; set; }
+        }
+
+        private class NotaBackupRow
+        {
+            public int Id { get; set; }
+            public string Asunto { get; set; }
+            public string Detalle { get; set; }
+            public DateTime Fecha { get; set; }
+            public int FSize { get; set; }
+            public string CFondo { get; set; }
+            public string Categoria { get; set; }
+            public int ParentId { get; set; }
+            public int IsDeleted { get; set; }
+        }
 
 #pragma warning disable IDE1006 // Estilos de nombres
         string traduce(string cadena)

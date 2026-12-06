@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -284,5 +284,53 @@
   <data name="Privacy" xml:space="preserve">
     <value>隐私</value>
     <comment>Menu</comment>
+  </data>
+  <data name="ParentNone" xml:space="preserve">
+    <value>（无父便笺）</value>
+  </data>
+  <data name="cmdBtnDelete.Label" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="MenuPapelera" xml:space="preserve">
+    <value>回收站</value>
+  </data>
+  <data name="GN_Parent.Header" xml:space="preserve">
+    <value>父便笺</value>
+  </data>
+  <data name="cmdBtnSave.Label" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="CategoryAll" xml:space="preserve">
+    <value>所有类别</value>
+  </data>
+  <data name="cmdBtnBack.Label" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="cmdBtnMail.Label" xml:space="preserve">
+    <value>通过电子邮件发送</value>
+  </data>
+  <data name="cmdBtnPin.Label" xml:space="preserve">
+    <value>固定到开始菜单</value>
+  </data>
+  <data name="MsgSaveBeforeSend" xml:space="preserve">
+    <value>发送便笺前，请先保存。</value>
+  </data>
+  <data name="ExitTrash" xml:space="preserve">
+    <value>退出回收站</value>
+  </data>
+  <data name="MsgPinSuccess" xml:space="preserve">
+    <value>便笺已成功固定到开始菜单。</value>
+  </data>
+  <data name="MenuSubnota" xml:space="preserve">
+    <value>子便笺</value>
+  </data>
+  <data name="GN_Category.Header" xml:space="preserve">
+    <value>类别</value>
+  </data>
+  <data name="MenuEnviarDatos" xml:space="preserve">
+    <value>发送数据</value>
+  </data>
+  <data name="MsgSaveBeforePin" xml:space="preserve">
+    <value>固定便笺前，请先保存。</value>
   </data>
 </root>

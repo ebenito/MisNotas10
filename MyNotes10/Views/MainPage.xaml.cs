@@ -43,6 +43,7 @@ namespace MyNotes10.Views
         {
             this.InitializeComponent();
             this.SizeChanged += MainPage_SizeChanged;
+            this.LayoutUpdated += MainPage_LayoutUpdated;
 
             MainPageViewModel vm = this.DataContext as MainPageViewModel;
 
@@ -83,14 +84,17 @@ namespace MyNotes10.Views
 
         private void MainPage_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            if (App.IsMenuVisible)
-            {
-                SepararDeMenu.Width = 0;
-            }
-            else
-            {
-                SepararDeMenu.Width = 40;
-            }
+            UpdateMenuSpacing();
+        }
+
+        private void MainPage_LayoutUpdated(object sender, object e)
+        {
+            UpdateMenuSpacing();
+        }
+
+        private void UpdateMenuSpacing()
+        {
+            SepararDeMenu.Width = App.IsMenuVisible ? 0 : 52;
         }
 
         private void CreaMenu()

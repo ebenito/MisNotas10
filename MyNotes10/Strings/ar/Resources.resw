@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -71,7 +71,7 @@
     <value>ملاحظاتي</value>
   </data>
   <data name="LogoNotes.Text" xml:space="preserve">
-    <value> </value>
+    <value>ملاحظات</value>
   </data>
   <data name="MenuBackup" xml:space="preserve">
     <value>نسخ احتياطي</value>
@@ -284,5 +284,53 @@
   <data name="Privacy" xml:space="preserve">
     <value>الخصوصية</value>
     <comment>Menu</comment>
+  </data>
+  <data name="ParentNone" xml:space="preserve">
+    <value>(بدون ملاحظة رئيسية)</value>
+  </data>
+  <data name="cmdBtnDelete.Label" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="MenuPapelera" xml:space="preserve">
+    <value>سلة المحذوفات</value>
+  </data>
+  <data name="GN_Parent.Header" xml:space="preserve">
+    <value>الملاحظة الرئيسية</value>
+  </data>
+  <data name="cmdBtnSave.Label" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="CategoryAll" xml:space="preserve">
+    <value>كل الفئات</value>
+  </data>
+  <data name="cmdBtnBack.Label" xml:space="preserve">
+    <value>رجوع</value>
+  </data>
+  <data name="cmdBtnMail.Label" xml:space="preserve">
+    <value>إرسال بالبريد الإلكتروني</value>
+  </data>
+  <data name="cmdBtnPin.Label" xml:space="preserve">
+    <value>تثبيت في البدء</value>
+  </data>
+  <data name="MsgSaveBeforeSend" xml:space="preserve">
+    <value>قبل إرسال الملاحظة، يجب حفظها.</value>
+  </data>
+  <data name="ExitTrash" xml:space="preserve">
+    <value>الخروج من سلة المحذوفات</value>
+  </data>
+  <data name="MsgPinSuccess" xml:space="preserve">
+    <value>تم تثبيت الملاحظة بنجاح في قائمة البدء.</value>
+  </data>
+  <data name="MenuSubnota" xml:space="preserve">
+    <value>ملاحظة فرعية</value>
+  </data>
+  <data name="GN_Category.Header" xml:space="preserve">
+    <value>الفئة</value>
+  </data>
+  <data name="MenuEnviarDatos" xml:space="preserve">
+    <value>إرسال البيانات</value>
+  </data>
+  <data name="MsgSaveBeforePin" xml:space="preserve">
+    <value>قبل تثبيت الملاحظة، يجب حفظها.</value>
   </data>
 </root>

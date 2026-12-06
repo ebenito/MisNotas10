@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -284,5 +284,53 @@
   <data name="Privacy" xml:space="preserve">
     <value>Privacy</value>
     <comment>Menu</comment>
+  </data>
+  <data name="ParentNone" xml:space="preserve">
+    <value>(Nessuna nota principale)</value>
+  </data>
+  <data name="cmdBtnDelete.Label" xml:space="preserve">
+    <value>Elimina</value>
+  </data>
+  <data name="MenuPapelera" xml:space="preserve">
+    <value>Cestino</value>
+  </data>
+  <data name="GN_Parent.Header" xml:space="preserve">
+    <value>Nota principale</value>
+  </data>
+  <data name="cmdBtnSave.Label" xml:space="preserve">
+    <value>Salva</value>
+  </data>
+  <data name="CategoryAll" xml:space="preserve">
+    <value>Tutte le categorie</value>
+  </data>
+  <data name="cmdBtnBack.Label" xml:space="preserve">
+    <value>Indietro</value>
+  </data>
+  <data name="cmdBtnMail.Label" xml:space="preserve">
+    <value>Invia per email</value>
+  </data>
+  <data name="cmdBtnPin.Label" xml:space="preserve">
+    <value>Aggiungi a Start</value>
+  </data>
+  <data name="MsgSaveBeforeSend" xml:space="preserve">
+    <value>Prima di inviare la nota, devi salvarla.</value>
+  </data>
+  <data name="ExitTrash" xml:space="preserve">
+    <value>Esci dal cestino</value>
+  </data>
+  <data name="MsgPinSuccess" xml:space="preserve">
+    <value>La nota è stata aggiunta correttamente al menu Start.</value>
+  </data>
+  <data name="MenuSubnota" xml:space="preserve">
+    <value>Nota secondaria</value>
+  </data>
+  <data name="GN_Category.Header" xml:space="preserve">
+    <value>Categoria</value>
+  </data>
+  <data name="MenuEnviarDatos" xml:space="preserve">
+    <value>Invia dati</value>
+  </data>
+  <data name="MsgSaveBeforePin" xml:space="preserve">
+    <value>Prima di aggiungere la nota a Inizio, devi salvarla.</value>
   </data>
 </root>

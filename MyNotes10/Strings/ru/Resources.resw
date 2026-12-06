@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -284,5 +284,53 @@
   <data name="Privacy" xml:space="preserve">
     <value>конфиденциальность</value>
     <comment>Menu</comment>
+  </data>
+  <data name="ParentNone" xml:space="preserve">
+    <value>(Без родительской заметки)</value>
+  </data>
+  <data name="cmdBtnDelete.Label" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="MenuPapelera" xml:space="preserve">
+    <value>Корзина</value>
+  </data>
+  <data name="GN_Parent.Header" xml:space="preserve">
+    <value>Родительская заметка</value>
+  </data>
+  <data name="cmdBtnSave.Label" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="CategoryAll" xml:space="preserve">
+    <value>Все категории</value>
+  </data>
+  <data name="cmdBtnBack.Label" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="cmdBtnMail.Label" xml:space="preserve">
+    <value>Отправить по электронной почте</value>
+  </data>
+  <data name="cmdBtnPin.Label" xml:space="preserve">
+    <value>Закрепить в меню «Пуск»</value>
+  </data>
+  <data name="MsgSaveBeforeSend" xml:space="preserve">
+    <value>Перед отправкой заметки её необходимо сохранить.</value>
+  </data>
+  <data name="ExitTrash" xml:space="preserve">
+    <value>Выйти из корзины</value>
+  </data>
+  <data name="MsgPinSuccess" xml:space="preserve">
+    <value>Заметка успешно закреплена в меню «Пуск».</value>
+  </data>
+  <data name="MenuSubnota" xml:space="preserve">
+    <value>Дочерняя заметка</value>
+  </data>
+  <data name="GN_Category.Header" xml:space="preserve">
+    <value>Категория</value>
+  </data>
+  <data name="MenuEnviarDatos" xml:space="preserve">
+    <value>Отправить данные</value>
+  </data>
+  <data name="MsgSaveBeforePin" xml:space="preserve">
+    <value>Перед закреплением заметки её необходимо сохранить.</value>
   </data>
 </root>

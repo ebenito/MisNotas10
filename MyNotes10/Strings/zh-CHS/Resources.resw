@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -266,5 +266,116 @@
   </data>
   <data name="ResourceFlowDirection" xml:space="preserve">
     <value>LeftToRight</value>
+  </data>
+  <data name="ParentNone" xml:space="preserve">
+    <value>（无父便笺）</value>
+  </data>
+  <data name="cmdBtnDelete.Label" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="MenuPapelera" xml:space="preserve">
+    <value>回收站</value>
+  </data>
+  <data name="GN_Parent.Header" xml:space="preserve">
+    <value>父便笺</value>
+  </data>
+  <data name="cmdBtnSave.Label" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="CategoryAll" xml:space="preserve">
+    <value>所有类别</value>
+  </data>
+  <data name="cmdBtnBack.Label" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="cmdBtnMail.Label" xml:space="preserve">
+    <value>通过电子邮件发送</value>
+  </data>
+  <data name="cmdBtnPin.Label" xml:space="preserve">
+    <value>固定到开始菜单</value>
+  </data>
+  <data name="MsgSaveBeforeSend" xml:space="preserve">
+    <value>发送便笺前，请先保存。</value>
+  </data>
+  <data name="ExitTrash" xml:space="preserve">
+    <value>退出回收站</value>
+  </data>
+  <data name="MsgPinSuccess" xml:space="preserve">
+    <value>便笺已成功固定到开始菜单。</value>
+  </data>
+  <data name="MenuSubnota" xml:space="preserve">
+    <value>子便笺</value>
+  </data>
+  <data name="GN_Category.Header" xml:space="preserve">
+    <value>类别</value>
+  </data>
+  <data name="MenuEnviarDatos" xml:space="preserve">
+    <value>发送数据</value>
+  </data>
+  <data name="MsgSaveBeforePin" xml:space="preserve">
+    <value>固定便笺前，请先保存。</value>
+  </data>
+  <data name="B_Aleman.Content" xml:space="preserve">
+    <value>德语</value>
+  </data>
+  <data name="B_Arabe.Content" xml:space="preserve">
+    <value>阿拉伯语</value>
+  </data>
+  <data name="B_Espanol.Content" xml:space="preserve">
+    <value>西班牙语</value>
+  </data>
+  <data name="B_Frances.Content" xml:space="preserve">
+    <value>法语</value>
+  </data>
+  <data name="B_Ingles.Content" xml:space="preserve">
+    <value>英语</value>
+  </data>
+  <data name="B_Catalan.Content" xml:space="preserve">
+    <value>加泰罗尼亚语</value>
+  </data>
+  <data name="B_Fines.Content" xml:space="preserve">
+    <value>芬兰语</value>
+  </data>
+  <data name="B_Italiano.Content" xml:space="preserve">
+    <value>意大利语</value>
+  </data>
+  <data name="B_Ucraniano.Content" xml:space="preserve">
+    <value>乌克兰语</value>
+  </data>
+  <data name="MsgAlertBorraNota" xml:space="preserve">
+    <value>确实要删除选中的笔记吗？</value>
+  </data>
+  <data name="MsgNoNotaEditarNoAbre" xml:space="preserve">
+    <value>您没有选择任何注意。</value>
+  </data>
+  <data name="B_BorrarNota" xml:space="preserve">
+    <value>删除注释</value>
+  </data>
+  <data name="B_EditarNota" xml:space="preserve">
+    <value>编辑注释</value>
+  </data>
+  <data name="B_Chino.Content" xml:space="preserve">
+    <value>中文</value>
+  </data>
+  <data name="B_Hindi.Content" xml:space="preserve">
+    <value>印地语</value>
+  </data>
+  <data name="B_Japones.Content" xml:space="preserve">
+    <value>日语</value>
+  </data>
+  <data name="B_Portugues.Content" xml:space="preserve">
+    <value>葡萄牙语</value>
+  </data>
+  <data name="B_Ruso.Content" xml:space="preserve">
+    <value>俄语</value>
+  </data>
+  <data name="MsgTrial" xml:space="preserve">
+    <value>随着试用版，您只能做三个音符。你想购买完整版没有限制？</value>
+  </data>
+  <data name="TituloTrial" xml:space="preserve">
+    <value>试用版</value>
+  </data>
+  <data name="Privacy" xml:space="preserve">
+    <value>隐私</value>
   </data>
 </root>

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -284,5 +284,53 @@
   <data name="Privacy" xml:space="preserve">
     <value>गोपनीयता</value>
     <comment>Menu</comment>
+  </data>
+  <data name="ParentNone" xml:space="preserve">
+    <value>(कोई मूल नोट नहीं)</value>
+  </data>
+  <data name="cmdBtnDelete.Label" xml:space="preserve">
+    <value>हटाएं</value>
+  </data>
+  <data name="MenuPapelera" xml:space="preserve">
+    <value>ट्रैश</value>
+  </data>
+  <data name="GN_Parent.Header" xml:space="preserve">
+    <value>मूल नोट</value>
+  </data>
+  <data name="cmdBtnSave.Label" xml:space="preserve">
+    <value>सहेजें</value>
+  </data>
+  <data name="CategoryAll" xml:space="preserve">
+    <value>सभी श्रेणियाँ</value>
+  </data>
+  <data name="cmdBtnBack.Label" xml:space="preserve">
+    <value>वापस</value>
+  </data>
+  <data name="cmdBtnMail.Label" xml:space="preserve">
+    <value>ईमेल से भेजें</value>
+  </data>
+  <data name="cmdBtnPin.Label" xml:space="preserve">
+    <value>स्टार्ट में पिन करें</value>
+  </data>
+  <data name="MsgSaveBeforeSend" xml:space="preserve">
+    <value>नोट भेजने से पहले उसे सहेजें।</value>
+  </data>
+  <data name="ExitTrash" xml:space="preserve">
+    <value>ट्रैश से बाहर निकलें</value>
+  </data>
+  <data name="MsgPinSuccess" xml:space="preserve">
+    <value>नोट स्टार्ट मेनू में सफलतापूर्वक पिन किया गया।</value>
+  </data>
+  <data name="MenuSubnota" xml:space="preserve">
+    <value>उप-नोट</value>
+  </data>
+  <data name="GN_Category.Header" xml:space="preserve">
+    <value>श्रेणी</value>
+  </data>
+  <data name="MenuEnviarDatos" xml:space="preserve">
+    <value>डेटा भेजें</value>
+  </data>
+  <data name="MsgSaveBeforePin" xml:space="preserve">
+    <value>नोट पिन करने से पहले उसे सहेजें।</value>
   </data>
 </root>

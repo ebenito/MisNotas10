@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -284,5 +284,53 @@
   <data name="Privacy" xml:space="preserve">
     <value>Конфіденційність</value>
     <comment>Menu</comment>
+  </data>
+  <data name="ParentNone" xml:space="preserve">
+    <value>(Без батьківської нотатки)</value>
+  </data>
+  <data name="cmdBtnDelete.Label" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="MenuPapelera" xml:space="preserve">
+    <value>Смітник</value>
+  </data>
+  <data name="GN_Parent.Header" xml:space="preserve">
+    <value>Батьківська нотатка</value>
+  </data>
+  <data name="cmdBtnSave.Label" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="CategoryAll" xml:space="preserve">
+    <value>Усі категорії</value>
+  </data>
+  <data name="cmdBtnBack.Label" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="cmdBtnMail.Label" xml:space="preserve">
+    <value>Надіслати електронною поштою</value>
+  </data>
+  <data name="cmdBtnPin.Label" xml:space="preserve">
+    <value>Закріпити в Пуску</value>
+  </data>
+  <data name="MsgSaveBeforeSend" xml:space="preserve">
+    <value>Перш ніж надіслати нотатку, збережіть її.</value>
+  </data>
+  <data name="ExitTrash" xml:space="preserve">
+    <value>Вийти зі смітника</value>
+  </data>
+  <data name="MsgPinSuccess" xml:space="preserve">
+    <value>Нотатку успішно закріплено в меню «Пуск».</value>
+  </data>
+  <data name="MenuSubnota" xml:space="preserve">
+    <value>Дочірня нотатка</value>
+  </data>
+  <data name="GN_Category.Header" xml:space="preserve">
+    <value>Категорія</value>
+  </data>
+  <data name="MenuEnviarDatos" xml:space="preserve">
+    <value>Надіслати дані</value>
+  </data>
+  <data name="MsgSaveBeforePin" xml:space="preserve">
+    <value>Перш ніж закріпити нотатку, збережіть її.</value>
   </data>
 </root>

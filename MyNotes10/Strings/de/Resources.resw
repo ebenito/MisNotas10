@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -285,5 +285,53 @@
   <data name="Privacy" xml:space="preserve">
     <value>Datenschutz</value>
     <comment>Menu</comment>
+  </data>
+  <data name="ParentNone" xml:space="preserve">
+    <value>(Keine übergeordnete Notiz)</value>
+  </data>
+  <data name="cmdBtnDelete.Label" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="MenuPapelera" xml:space="preserve">
+    <value>Papierkorb</value>
+  </data>
+  <data name="GN_Parent.Header" xml:space="preserve">
+    <value>Übergeordnete Notiz</value>
+  </data>
+  <data name="cmdBtnSave.Label" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="CategoryAll" xml:space="preserve">
+    <value>Alle Kategorien</value>
+  </data>
+  <data name="cmdBtnBack.Label" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="cmdBtnMail.Label" xml:space="preserve">
+    <value>Per E-Mail senden</value>
+  </data>
+  <data name="cmdBtnPin.Label" xml:space="preserve">
+    <value>An Start anheften</value>
+  </data>
+  <data name="MsgSaveBeforeSend" xml:space="preserve">
+    <value>Speichern Sie die Notiz vor dem Senden.</value>
+  </data>
+  <data name="ExitTrash" xml:space="preserve">
+    <value>Papierkorb verlassen</value>
+  </data>
+  <data name="MsgPinSuccess" xml:space="preserve">
+    <value>Die Notiz wurde erfolgreich im Startmenü angeheftet.</value>
+  </data>
+  <data name="MenuSubnota" xml:space="preserve">
+    <value>Unternotiz</value>
+  </data>
+  <data name="GN_Category.Header" xml:space="preserve">
+    <value>Kategorie</value>
+  </data>
+  <data name="MenuEnviarDatos" xml:space="preserve">
+    <value>Daten senden</value>
+  </data>
+  <data name="MsgSaveBeforePin" xml:space="preserve">
+    <value>Speichern Sie die Notiz vor dem Anheften.</value>
   </data>
 </root>

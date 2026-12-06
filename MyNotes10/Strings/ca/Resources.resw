@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -284,5 +284,53 @@
   <data name="Privacy" xml:space="preserve">
     <value>Privadesa</value>
     <comment>Menu</comment>
+  </data>
+  <data name="ParentNone" xml:space="preserve">
+    <value>(Sense nota principal)</value>
+  </data>
+  <data name="cmdBtnDelete.Label" xml:space="preserve">
+    <value>Suprimeix</value>
+  </data>
+  <data name="MenuPapelera" xml:space="preserve">
+    <value>Paperera</value>
+  </data>
+  <data name="GN_Parent.Header" xml:space="preserve">
+    <value>Nota principal</value>
+  </data>
+  <data name="cmdBtnSave.Label" xml:space="preserve">
+    <value>Desa</value>
+  </data>
+  <data name="CategoryAll" xml:space="preserve">
+    <value>Totes les categories</value>
+  </data>
+  <data name="cmdBtnBack.Label" xml:space="preserve">
+    <value>Enrere</value>
+  </data>
+  <data name="cmdBtnMail.Label" xml:space="preserve">
+    <value>Envia per correu</value>
+  </data>
+  <data name="cmdBtnPin.Label" xml:space="preserve">
+    <value>Ancora a l’inici</value>
+  </data>
+  <data name="MsgSaveBeforeSend" xml:space="preserve">
+    <value>Abans d’enviar la nota, cal desar-la.</value>
+  </data>
+  <data name="ExitTrash" xml:space="preserve">
+    <value>Sortir de la paperera</value>
+  </data>
+  <data name="MsgPinSuccess" xml:space="preserve">
+    <value>La nota s’ha ancorat correctament al menú d’inici.</value>
+  </data>
+  <data name="MenuSubnota" xml:space="preserve">
+    <value>Nota secundària</value>
+  </data>
+  <data name="GN_Category.Header" xml:space="preserve">
+    <value>Categoria</value>
+  </data>
+  <data name="MenuEnviarDatos" xml:space="preserve">
+    <value>Envia les dades</value>
+  </data>
+  <data name="MsgSaveBeforePin" xml:space="preserve">
+    <value>Abans d’anclar la nota, cal desar-la.</value>
   </data>
 </root>

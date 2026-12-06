@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -284,5 +284,53 @@
   <data name="Privacy" xml:space="preserve">
     <value>プライバシー</value>
     <comment>Menu</comment>
+  </data>
+  <data name="ParentNone" xml:space="preserve">
+    <value>（親ノートなし）</value>
+  </data>
+  <data name="cmdBtnDelete.Label" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="MenuPapelera" xml:space="preserve">
+    <value>ごみ箱</value>
+  </data>
+  <data name="GN_Parent.Header" xml:space="preserve">
+    <value>親ノート</value>
+  </data>
+  <data name="cmdBtnSave.Label" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="CategoryAll" xml:space="preserve">
+    <value>すべてのカテゴリ</value>
+  </data>
+  <data name="cmdBtnBack.Label" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="cmdBtnMail.Label" xml:space="preserve">
+    <value>メールで送信</value>
+  </data>
+  <data name="cmdBtnPin.Label" xml:space="preserve">
+    <value>スタートにピン留め</value>
+  </data>
+  <data name="MsgSaveBeforeSend" xml:space="preserve">
+    <value>ノートを送信する前に保存してください。</value>
+  </data>
+  <data name="ExitTrash" xml:space="preserve">
+    <value>ごみ箱から出る</value>
+  </data>
+  <data name="MsgPinSuccess" xml:space="preserve">
+    <value>ノートをスタートメニューに正常にピン留めしました。</value>
+  </data>
+  <data name="MenuSubnota" xml:space="preserve">
+    <value>子ノート</value>
+  </data>
+  <data name="GN_Category.Header" xml:space="preserve">
+    <value>カテゴリ</value>
+  </data>
+  <data name="MenuEnviarDatos" xml:space="preserve">
+    <value>データを送信</value>
+  </data>
+  <data name="MsgSaveBeforePin" xml:space="preserve">
+    <value>ノートをピン留めする前に保存してください。</value>
   </data>
 </root>

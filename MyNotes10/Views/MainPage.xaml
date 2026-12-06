@@ -30,7 +30,7 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="SepararDeMenu.Width"
-                                Value="0" />
+                                Value="52" />
                     </VisualState.Setters>
                 </VisualState>
             </VisualStateGroup>
@@ -125,7 +125,9 @@
                     CommandParameter="{Binding Text, ElementName=SearchTextBox}"  
                     RelativePanel.LeftOf="SendDataButton"
                     FontFamily="Segoe MDL2 Assets"
-                    FontSize="36" 
+                    FontSize="28" 
+                    Width="52"
+                    Height="48"
                     Content="&#xE1A3;" />
         </RelativePanel>
 
