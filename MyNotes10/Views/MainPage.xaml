@@ -63,9 +63,16 @@
                     Width="60" 
                     ToolTipService.ToolTip="Sort descending"/>
 
+            <ComboBox x:Name="CategoryFilter"
+                      Width="180"
+                      Height="48"
+                      RelativePanel.RightOf="SortDownButton"
+                      ItemsSource="{Binding Categories}"
+                      SelectedItem="{Binding SelectedCategory, Mode=TwoWay}" />
+
             <TextBox x:Uid="SearchTextBox"  
                      x:Name="SearchTextBox" 
-                     RelativePanel.RightOf="SortDownButton" 
+                     RelativePanel.RightOf="CategoryFilter" 
                      RelativePanel.LeftOf="SearchButton" 
                      Height="48"
                      FontSize="24"
@@ -73,16 +80,56 @@
                      PlaceholderText="Search" 
                      AcceptsReturn="True"  />
 
+            <Button x:Name="TrashToggleButton"
+                    RelativePanel.AlignRightWithPanel="True"
+                    Width="52"
+                    Height="48"
+                    FontFamily="Segoe MDL2 Assets"
+                    FontSize="28"
+                    Content="&#xE107;"
+                    Command="{Binding DeleteNotaCommand}"
+                    ToolTipService.ToolTip="Borrar nota"/>
+
+            <Button x:Name="EditSelectedButton"
+                    RelativePanel.LeftOf="TrashToggleButton"
+                    Width="52"
+                    Height="48"
+                    FontFamily="Segoe MDL2 Assets"
+                    FontSize="28"
+                    Content="&#xE104;"
+                    Click="mflyoutEditar_Click"
+                    ToolTipService.ToolTip="Editar nota"/>
+
+            <Button x:Name="CreateChildButton"
+                    RelativePanel.LeftOf="EditSelectedButton"
+                    Width="52"
+                    Height="48"
+                    FontFamily="Segoe MDL2 Assets"
+                    FontSize="28"
+                    Content="&#xEF90;"
+                    Command="{Binding CreateChildNotaCommand}"
+                    ToolTipService.ToolTip="Crear subnota"/>
+
+            <Button x:Name="SendDataButton"
+                    RelativePanel.LeftOf="CreateChildButton"
+                    Width="52"
+                    Height="48"
+                    FontFamily="Segoe MDL2 Assets"
+                    FontSize="28"
+                    Content="&#xE724;"
+                    Command="{Binding SendSelectedNotaCommand}"
+                    ToolTipService.ToolTip="Enviar datos"/>
+
             <Button x:Name="SearchButton" 
                     Command="{Binding TextoABuscarCommand}" 
                     CommandParameter="{Binding Text, ElementName=SearchTextBox}"  
-                    RelativePanel.AlignRightWithPanel="True"
+                    RelativePanel.LeftOf="SendDataButton"
                     FontFamily="Segoe MDL2 Assets"
                     FontSize="36" 
                     Content="&#xE1A3;" />
         </RelativePanel>
 
-        <ListView x:Name="lstNotas" SelectedItem="{Binding AuxNota, Mode=TwoWay}" ItemsSource="{Binding NotaList}" Margin="0,50,0,0" CanReorderItems="True" AllowDrop="True" DragItemsCompleted="ListView_DragItemsCompleted">
+        <ListView x:Name="lstNotas" SelectedItem="{Binding AuxNota}" ItemsSource="{Binding NotaList}" Margin="0,50,0,0" CanReorderItems="True" AllowDrop="True" DragItemsCompleted="ListView_DragItemsCompleted" SelectionChanged="lstNotas_SelectionChanged" RightTapped="lstNotas_RightTapped" Holding="lstNotas_Holding">
             <ListView.ItemTemplate>
                 <DataTemplate>
                     <!--<StackPanel>
@@ -105,13 +152,16 @@
                         <StackPanel x:Name="stckItem" Grid.Column="1">
                             <TextBlock FontSize="35" 
                                        FontFamily="Arial Black" 
-                                       Text="{Binding Asunto}"
+                                       Text="{Binding AsuntoJerarquico}"
                                        Tag="{Binding Id}"
                                        Style="{StaticResource HeaderTextBlockStyle}">
                                 <TextBlock.Foreground>
                                     <SolidColorBrush Color="{ThemeResource SystemBaseMediumColor}"/>
                                 </TextBlock.Foreground>
                             </TextBlock>
+                            <TextBlock FontSize="14"
+                                       Text="{Binding Categoria}"
+                                       TextWrapping="NoWrap" />
                             <TextBlock FontSize="20" 
                                        Text="{Binding Detalle}"
                                        TextWrapping="Wrap"

@@ -7,9 +7,9 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using Windows.ApplicationModel.Email;
 using Windows.System;
 using Windows.UI.Popups;
 using Windows.UI.Xaml;
@@ -23,10 +23,13 @@ namespace MyNotes10.ViewModels
 
         #region Properties
 
-        private ILoaderService _loaderService;
-        private IDialogService _dialogService;
-        private INotaService _notaService;
+        private readonly ILoaderService _loaderService;
+        private readonly IDialogService _dialogService;
+        private readonly INotaService _notaService;
         private Nota auxNota = new Nota();
+        private bool _isTrashMode;
+        private string _selectedCategory;
+        private bool _isUpdatingFilter;
 
         public Nota AuxNota
         {
@@ -36,7 +39,44 @@ namespace MyNotes10.ViewModels
                 auxNota = value;
                 App.SelNota = (auxNota != null) ? auxNota.Id : 0;
                 RaisePropertyChanged();
+                RaisePropertyChanged(nameof(HasSelectedNota));
             }
+        }
+
+        public bool HasSelectedNota
+        {
+            get { return AuxNota != null && AuxNota.Id > 0; }
+        }
+
+        public bool IsTrashMode
+        {
+            get { return _isTrashMode; }
+            set
+            {
+                _isTrashMode = value;
+                RaisePropertyChanged();
+                RaisePropertyChanged(nameof(TrashButtonLabel));
+            }
+        }
+
+        public string SelectedCategory
+        {
+            get { return _selectedCategory; }
+            set
+            {
+                _selectedCategory = value;
+                RaisePropertyChanged();
+
+                if (!_isUpdatingFilter && !IsTrashMode)
+                {
+                    RefreshListNota();
+                }
+            }
+        }
+
+        public string TrashButtonLabel
+        {
+            get { return IsTrashMode ? Traduce("ExitTrash") : Traduce("MenuPapelera"); }
         }
 
         #endregion
@@ -56,6 +96,17 @@ namespace MyNotes10.ViewModels
             }
         }
 
+        private ObservableCollection<string> categories;
+        public ObservableCollection<string> Categories
+        {
+            get { return categories; }
+            set
+            {
+                categories = value;
+                RaisePropertyChanged();
+            }
+        }
+
         #endregion
 
 
@@ -68,35 +119,79 @@ namespace MyNotes10.ViewModels
             _dialogService = dialogService;
             _notaService = notaService;
             _loaderService = loaderService;
+            Categories = new ObservableCollection<string>();
         }
+
         public override Task OnNavigatedFrom(NavigationEventArgs args)
         {
             return null;
         }
+
         public override Task OnNavigatedTo(NavigationEventArgs args)
         {
-            if (args.Parameter != null)
+            if (args.Parameter != null && args.Parameter.ToString() == "Backup")
             {
-                if (args.Parameter.ToString() == "Backup")
-                {
-                    //_dialogService.ShowMessage("Coming soon.", "My Notes");
-                    App.SelMenu = "Backup";
-                }
+                App.SelMenu = "Backup";
             }
 
+            RefreshCategories();
             RefreshListNota();
             return null;
         }
 
+        private void RefreshCategories()
+        {
+            _isUpdatingFilter = true;
+
+            var allCategoryLabel = Traduce("CategoryAll");
+            var categoryList = _notaService.GetCategorias();
+            categoryList.Insert(0, allCategoryLabel);
+            Categories = new ObservableCollection<string>(categoryList);
+
+            if (string.IsNullOrWhiteSpace(SelectedCategory) || !Categories.Contains(SelectedCategory))
+            {
+                SelectedCategory = allCategoryLabel;
+            }
+
+            _isUpdatingFilter = false;
+        }
+
         private void RefreshListNota()
         {
-            NotaList = new ObservableCollection<Nota>(_notaService.GetNotas());
+            IEnumerable<Nota> notas;
+
+            if (IsTrashMode)
+            {
+                notas = _notaService.GetTrashNotas();
+            }
+            else if (!string.IsNullOrWhiteSpace(SelectedCategory) && SelectedCategory != Traduce("CategoryAll"))
+            {
+                notas = _notaService.GetNotasByCategory(SelectedCategory);
+            }
+            else
+            {
+                notas = _notaService.GetNotas();
+            }
+
+            NotaList = new ObservableCollection<Nota>(notas);
             ClearNota();
         }
+
         private void ClearNota()
         {
             AuxNota = null;
             AuxNota = new Nota();
+        }
+
+        private bool ValidateSelectedNote()
+        {
+            if (!HasSelectedNota)
+            {
+                _dialogService.ShowMessage(Traduce("MsgNoNotaEditarNoAbre"), Traduce("NameApp"));
+                return false;
+            }
+
+            return true;
         }
 
         #endregion
@@ -110,66 +205,56 @@ namespace MyNotes10.ViewModels
         private DelegateCommand newNotaCommand;
         private DelegateCommand deleteNotaCommand;
         private DelegateCommand openPrivacyCommand;
-        
-        private DelegateCommand<string> _TextoABuscarCommand;
-        //private DelegateCommand<string> _TraduceCadenaCommand;
-        // private DelegateCommand<string> _CambiaIdiomaCommand;
-
         private DelegateCommand openStoreCommand;
-
+        private DelegateCommand toggleTrashModeCommand;
+        private DelegateCommand restoreNotaCommand;
+        private DelegateCommand sendSelectedNotaCommand;
+        private DelegateCommand createChildNotaCommand;
+        private DelegateCommand<string> _textoABuscarCommand;
 
         public ICommand InsertOrUpdateNotaCommand
         {
             get { return insertOrUpdateNotaCommand = insertOrUpdateNotaCommand ?? new DelegateCommand(InsertOrUpdateNotaCommandExecute); }
         }
+
         public ICommand NewNotaCommand
         {
             get { return newNotaCommand = newNotaCommand ?? new DelegateCommand(NewNotaCommandExecute); }
         }
+
         public ICommand DeleteNotaCommand
         {
             get { return deleteNotaCommand = deleteNotaCommand ?? new DelegateCommand(DeleteNotaCommandExecute); }
         }
+
         public ICommand OpenStoreCommand
         {
             get { return openStoreCommand = openStoreCommand ?? new DelegateCommand(OpenStoreCommandExecute); }
         }
+
         public ICommand OpenPrivacyCommand
         {
             get { return openPrivacyCommand = openPrivacyCommand ?? new DelegateCommand(OpenPrivacyCommandExecute); }
         }
 
-        private void InsertOrUpdateNotaCommandExecute()
+        public ICommand ToggleTrashModeCommand
         {
-            _notaService.InsertOrUpdateNota(auxNota);
-            RefreshListNota();
+            get { return toggleTrashModeCommand = toggleTrashModeCommand ?? new DelegateCommand(ToggleTrashModeCommandExecute); }
         }
-        private void NewNotaCommandExecute()
+
+        public ICommand RestoreNotaCommand
         {
-            ClearNota();
+            get { return restoreNotaCommand = restoreNotaCommand ?? new DelegateCommand(RestoreNotaCommandExecute); }
         }
-        private async void DeleteNotaCommandExecute()
+
+        public ICommand SendSelectedNotaCommand
         {
-            //if (await _dialogService.ShowMessageYesNo("¿Está seguro de querer borrar la nota seleccionada?"))
-            //{
-            //    _notaService.DeleteNota(AuxNota);
-            //    RefreshListNota();
-            //}
+            get { return sendSelectedNotaCommand = sendSelectedNotaCommand ?? new DelegateCommand(SendSelectedNotaCommandExecute); }
+        }
 
-            var messageDialog = new MessageDialog(Traduce("MsgAlertBorraNota"));
-            messageDialog.Commands.Add(new Windows.UI.Popups.UICommand(Traduce("txtSi")) { Id = 0 });
-            messageDialog.Commands.Add(new Windows.UI.Popups.UICommand(Traduce("txtNo")) { Id = 1 });
-
-            messageDialog.DefaultCommandIndex = 0;
-            messageDialog.CancelCommandIndex = 1;
-
-            var result = await messageDialog.ShowAsync();
-
-            if ((int)result.Id == 0)
-            {
-                _notaService.DeleteNota(AuxNota);
-                RefreshListNota();
-            }
+        public ICommand CreateChildNotaCommand
+        {
+            get { return createChildNotaCommand = createChildNotaCommand ?? new DelegateCommand(CreateChildNotaCommandExecute); }
         }
 
         public ICommand SortCommand
@@ -179,57 +264,132 @@ namespace MyNotes10.ViewModels
 
         public ICommand TextoABuscarCommand
         {
-            get { return _TextoABuscarCommand = _TextoABuscarCommand ?? new DelegateCommand<string>(TextoABuscarCommandExecute); }
+            get { return _textoABuscarCommand = _textoABuscarCommand ?? new DelegateCommand<string>(TextoABuscarCommandExecute); }
         }
 
-        private void SortCommandExecute(string SortOrder)
+        private void InsertOrUpdateNotaCommandExecute()
         {
-            NotaList = new ObservableCollection<Nota>(_notaService.SortNotas(SortOrder));
+            _notaService.InsertOrUpdateNota(auxNota);
+            RefreshCategories();
+            RefreshListNota();
+        }
+
+        private void NewNotaCommandExecute()
+        {
             ClearNota();
         }
+
+        private async void DeleteNotaCommandExecute()
+        {
+            if (!ValidateSelectedNote())
+            {
+                return;
+            }
+
+            var messageDialog = new MessageDialog(Traduce("MsgAlertBorraNota"));
+            messageDialog.Commands.Add(new Windows.UI.Popups.UICommand(Traduce("txtSi")) { Id = 0 });
+            messageDialog.Commands.Add(new Windows.UI.Popups.UICommand(Traduce("txtNo")) { Id = 1 });
+            messageDialog.DefaultCommandIndex = 0;
+            messageDialog.CancelCommandIndex = 1;
+
+            var result = await messageDialog.ShowAsync();
+
+            if ((int)result.Id == 0)
+            {
+                _notaService.DeleteNota(AuxNota);
+                RefreshCategories();
+                RefreshListNota();
+            }
+        }
+
+        private void ToggleTrashModeCommandExecute()
+        {
+            IsTrashMode = !IsTrashMode;
+            RefreshListNota();
+        }
+
+        private void RestoreNotaCommandExecute()
+        {
+            if (!ValidateSelectedNote())
+            {
+                return;
+            }
+
+            _notaService.RestoreNota(AuxNota);
+            RefreshCategories();
+            RefreshListNota();
+        }
+
+        private async void SendSelectedNotaCommandExecute()
+        {
+            if (!ValidateSelectedNote())
+            {
+                return;
+            }
+
+            EmailMessage emailMessage = new EmailMessage
+            {
+                Subject = AuxNota.Asunto,
+                Body = AuxNota.Detalle
+            };
+
+            await EmailManager.ShowComposeNewEmailAsync(emailMessage);
+        }
+
+        private void CreateChildNotaCommandExecute()
+        {
+            if (!ValidateSelectedNote())
+            {
+                return;
+            }
+
+            AppFrame?.Navigate(typeof(Views.GestionNota), $"NewChild:{AuxNota.Id}");
+        }
+
+        private void SortCommandExecute(string sortOrder)
+        {
+            if (IsTrashMode)
+            {
+                NotaList = new ObservableCollection<Nota>(_notaService.GetTrashNotas());
+            }
+            else
+            {
+                NotaList = new ObservableCollection<Nota>(_notaService.SortNotas(sortOrder));
+            }
+
+            ClearNota();
+        }
+
         private void TextoABuscarCommandExecute(string busca)
         {
-            NotaList = new ObservableCollection<Nota>(_notaService.SearchNotas(busca));
+            if (string.IsNullOrWhiteSpace(busca))
+            {
+                RefreshListNota();
+                return;
+            }
+
+            if (IsTrashMode)
+            {
+                NotaList = new ObservableCollection<Nota>(_notaService.GetTrashNotas()
+                    .Where(n => (n.Asunto ?? string.Empty).Contains(busca) || (n.Detalle ?? string.Empty).Contains(busca)));
+            }
+            else
+            {
+                var notas = _notaService.SearchNotas(busca);
+                if (!string.IsNullOrWhiteSpace(SelectedCategory) && SelectedCategory != Traduce("CategoryAll"))
+                {
+                    notas = notas.Where(n => n.Categoria == SelectedCategory).ToList();
+                }
+
+                NotaList = new ObservableCollection<Nota>(notas);
+            }
+
             ClearNota();
         }
-
-
-        //public ICommand TraduceCadenaCommand
-        //{
-        //    get { return _TraduceCadenaCommand = _TraduceCadenaCommand ?? new DelegateCommand<string>(TraduceCadenaCommandExecute); }
-        //}
-        //private void TraduceCadenaCommandExecute(string cadena)
-        //{
-        //    _dialogService.ShowMessage(_loaderService.getString(cadena),"Cap");
-        //}
-
-
-        //public ICommand CambiaIdioma
-        //{
-        //    get { return _CambiaIdiomaCommand = _CambiaIdiomaCommand ?? new DelegateCommand<string>(CambiaIdiomaCommandExecute); }
-        //}
-        //private async void CambiaIdiomaCommandExecute(string newLang)
-        //{
-        //    var resourceContext = Windows.ApplicationModel.Resources.Core.ResourceContext.GetForCurrentView();
-
-        //    while (true)
-        //    {
-        //        if (resourceContext.Languages[0] == newLang)
-        //        {
-        //            Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = "en-US";
-        //            Windows.UI.Xaml.Controls.Frame.Navigate(this.GetType());
-        //            break;
-        //        }
-        //        await Task.Delay(100);
-        //    }
-        //}
-
 
         string Traduce(string cadena)
         {
-            var loader = new Windows.ApplicationModel.Resources.ResourceLoader();
-            var str = loader.GetString(cadena);
-            return str;
+            return _loaderService.getString(cadena);
         }
 
         private async void OpenStoreCommandExecute()
@@ -239,36 +399,17 @@ namespace MyNotes10.ViewModels
 
         public async Task OpenStore()
         {
-            //const string productId = "9NBLGGH4RP1N";  //MyNotes10
-            const string productId = "9NBLGGH08MCR"; //My Notes
+            const string productId = "9NBLGGH08MCR";
             var uri = new Uri("ms-windows-store://review/?ProductId=" + productId);
             await Launcher.LaunchUriAsync(uri);
         }
 
-
-        private async void OpenPrivacyCommandExecute()
+        private void OpenPrivacyCommandExecute()
         {
             Frame rootFrame = Window.Current.Content as Frame;
             rootFrame?.Navigate(typeof(Views.PrivacyPage));
-
-            //string @url;
-            //if (Windows.ApplicationModel.Resources.ResourceLoader.GetForCurrentView().GetString("Idioma") == "es")
-            //{
-            //    @url = "https://www.darweb.es/PoliticaPrivacidadOneDrive.htm";
-            //}
-            //else
-            //{
-            //    @url = "https://www.darweb.es/PrivacyOneDrive.html";
-            //}
-            //var uri = new Uri(@url);
-            //await Launcher.LaunchUriAsync(uri);
         }
 
-
         #endregion
-
-
-
-
     }
 }

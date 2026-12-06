@@ -74,24 +74,17 @@ namespace MyNotes10.Views
 
         private void pageBase_SizeChanged(object sender, SizeChangedEventArgs e)
         {
-            try
-            {
-                T_Alto.Text = pageBase.ActualHeight.ToString();
-                System.Diagnostics.Debug.WriteLine($"Alto: {pageBase.ActualHeight.ToString()}");
-                System.Diagnostics.Debug.WriteLine($"Ancho: {pageBase.ActualWidth.ToString()}");
+            T_Alto.Text = pageBase.ActualHeight.ToString();
+            System.Diagnostics.Debug.WriteLine($"Alto: {pageBase.ActualHeight.ToString()}");
+            System.Diagnostics.Debug.WriteLine($"Ancho: {pageBase.ActualWidth.ToString()}");
 
-                if (pageBase.ActualWidth < 400)
-                {
-                    cmdBtnBack.Visibility = Visibility.Collapsed;
-                }
-                else
-                {
-                    cmdBtnBack.Visibility = Visibility.Visible;
-                }
-            }
-            catch
+            if (pageBase.ActualWidth < 400)
             {
-                T_Alto.Text = "400";
+                cmdBtnBack.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                cmdBtnBack.Visibility = Visibility.Visible;
             }
         }
 
@@ -131,6 +124,16 @@ namespace MyNotes10.Views
             }
         }
 
+
+        private void BottomCommandBar_Opened(object sender, object e)
+        {
+            BottomCommandBar.Height = 88;
+        }
+
+        private void BottomCommandBar_Closed(object sender, object e)
+        {
+            BottomCommandBar.Height = 48;
+        }
 
         string traduce(string cadena)
         {

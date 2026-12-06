@@ -6,6 +6,12 @@ UWP App para tomar notas
  * OneDrive
  * SQLite
 
+Mejoras recientes de interfaz:
+ * Selección contextual de notas sin clic extra
+ * Envío de datos de una nota desde la lista principal
+ * Filtro por categorías y modo papelera
+ * Soporte de notas dependientes (estructura arbórea padre-hijo)
+
 Puede instalarse desde la tienda de Windows: https://www.microsoft.com/es-es/p/mis-notas-pro/9nblggh08mcr
 
 

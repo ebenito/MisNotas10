@@ -43,6 +43,35 @@ namespace MyNotes10.Models
         /// Obtiene o establece el color de fondo del Tile.
         /// </summary>
         public string CFondo { get; set; }
+
+        /// <summary>
+        /// Obtiene o establece la categoría de la nota.
+        /// </summary>
+        [MaxLength(80)]
+        public string Categoria { get; set; }
+
+        /// <summary>
+        /// Obtiene o establece el Id de la nota padre.
+        /// </summary>
+        public int ParentId { get; set; }
+
+        /// <summary>
+        /// Obtiene o establece si la nota está en la papelera.
+        /// </summary>
+        public bool IsDeleted { get; set; }
+
+        [Ignore]
+        public int TreeLevel { get; set; }
+
+        [Ignore]
+        public string AsuntoJerarquico
+        {
+            get
+            {
+                var prefix = new string(' ', TreeLevel * 3);
+                return (TreeLevel > 0 ? prefix + "↳ " : string.Empty) + (Asunto ?? string.Empty);
+            }
+        }
     }
 
 }

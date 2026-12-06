@@ -24,7 +24,7 @@
 
     <Grid x:Name="gridPagina" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
         <TextBlock x:Name="T_Accion" Text="{Binding MsgAccionActual}" FontFamily="ms-appx:/Fonts/LiveSymbol.ttf#Live Symbol" FontWeight="Bold" FontSize="18" Height="30" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,10,0,0" LayoutUpdated="T_Accion_LayoutUpdated" />
-        <Grid x:Name="gridNota" Padding="30,50" Margin="10,45,10,70" BorderBrush="#FF0E0D0D" BorderThickness="3">
+        <Grid x:Name="gridNota" Padding="30,50" Margin="10,45,10,100" BorderBrush="#FF0E0D0D" BorderThickness="3">
             <Grid.Background>
                 <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
                     <GradientStop Color="#FFC7B048" Offset="0.079"/>
@@ -39,23 +39,55 @@
                 </ContentControl.RenderTransform>
             </ContentControl>-->
 
-            <StackPanel x:Name="StckPanel" Margin="0,-30,0,0">
-                <TextBlock x:Name="T_Fecha" Text="{Binding AuxNota.Fecha, Converter={StaticResource ConverterFecha}, Mode=TwoWay}" HorizontalAlignment="Right" />
-                <TextBox x:Name="T_Asunto" FontSize="25" Height="44" Text="{Binding AuxNota.Asunto, Mode=TwoWay}" VerticalAlignment="Top"  />
-                <TextBox x:Name="T_Detalle" FontSize="{Binding AuxNota.FSize, Mode=TwoWay}" Text="{Binding AuxNota.Detalle, Mode=TwoWay}" Margin="0,10,0.333,30" 
-                         Height="{Binding Text, ConverterParameter=350, Converter={StaticResource ConverterHeightDetalle}, ElementName=T_Alto, Mode=TwoWay}" 
-                         AcceptsReturn="True" TextWrapping="Wrap" />
-                
-                <!--<TextBlock x:Name="T_ID" Text="{Binding AuxNota.Id, Mode=TwoWay}"/>
-                <TextBlock x:Name="T_FSise" Text="{Binding AuxNota.FSize, Mode=TwoWay}"/>
-                <TextBlock x:Name="T_CFondo" Text="{Binding AuxNota.CFondo, Mode=TwoWay}"/>-->
-                <TextBlock x:Name="T_Alto" Text="0px" Visibility="Collapsed" />
-                <Slider x:Name="SliderFuente"
-					Minimum="8"
-					Maximum="50"
-					Value="{Binding FontSize, ElementName=T_Detalle, Mode=TwoWay}"                      
-					VerticalAlignment="Bottom" />
-            </StackPanel>
+			<Grid x:Name="StckPanel" Margin="0,-30,0,0">
+				<Grid.RowDefinitions>
+					<RowDefinition Height="Auto"/>
+					<RowDefinition Height="Auto"/>
+					<RowDefinition Height="Auto"/>
+					<RowDefinition Height="*"/>
+					<RowDefinition Height="Auto"/>
+				</Grid.RowDefinitions>
+
+				<TextBlock x:Name="T_Fecha" Grid.Row="0" Text="{Binding AuxNota.Fecha, Converter={StaticResource ConverterFecha}, Mode=TwoWay}" HorizontalAlignment="Right" />
+				<TextBox x:Name="T_Asunto" Grid.Row="1" FontSize="25" Height="44" Text="{Binding AuxNota.Asunto, Mode=TwoWay}" VerticalAlignment="Top"  />
+				<Grid Grid.Row="2" Margin="0,8,0,0">
+					<Grid.ColumnDefinitions>
+						<ColumnDefinition Width="1.2*"/>
+						<ColumnDefinition Width="1.8*"/>
+					</Grid.ColumnDefinitions>
+					<ComboBox Grid.Column="0"
+							  x:Uid="GN_Category"
+							  MinHeight="48"
+							  FontSize="18"
+							  IsEditable="True"
+							  ItemsSource="{Binding Categories}"
+							  SelectedItem="{Binding AuxNota.Categoria, Mode=TwoWay}"
+							  Text="{Binding AuxNota.Categoria, Mode=TwoWay}" />
+					<ComboBox Grid.Column="1"
+							  x:Uid="GN_Parent"
+							  Margin="10,0,0,0"
+							  MinHeight="48"
+							  FontSize="18"
+							  ItemsSource="{Binding ParentCandidates}"
+							  SelectedValuePath="Id"
+							  DisplayMemberPath="AsuntoJerarquico"
+							  SelectedValue="{Binding AuxNota.ParentId, Mode=TwoWay}"/>
+				</Grid>
+				<TextBox x:Name="T_Detalle" Grid.Row="3" FontSize="{Binding AuxNota.FSize, Mode=TwoWay}" Text="{Binding AuxNota.Detalle, Mode=TwoWay}" Margin="0,10,0.300,10"
+						 VerticalAlignment="Stretch"
+						 MinHeight="180"
+						 AcceptsReturn="True" TextWrapping="Wrap" />
+
+				<!--<TextBlock x:Name="T_ID" Text="{Binding AuxNota.Id, Mode=TwoWay}"/>
+				<TextBlock x:Name="T_FSise" Text="{Binding AuxNota.FSize, Mode=TwoWay}"/>
+				<TextBlock x:Name="T_CFondo" Text="{Binding AuxNota.CFondo, Mode=TwoWay}"/>-->
+				<TextBlock x:Name="T_Alto" Grid.Row="4" Text="0px" Visibility="Collapsed" />
+                <Slider x:Name="SliderFuente" Grid.Row="4"
+				    Minimum="8"
+				    Maximum="50"
+				    Margin="0,8,0,0"
+				    Value="{Binding FontSize, ElementName=T_Detalle, Mode=TwoWay}" />
+            </Grid>
 
             <!--<Grid x:Name="ContentPanel" Grid.Row="1" Margin="12,0,12,20" Height="640">
                 <Grid.Background>
@@ -89,12 +121,12 @@
             </Grid>-->
         </Grid>
 
-        <CommandBar VerticalAlignment="Bottom">
-            <AppBarButton x:Name="cmdBtnBack" Icon="Back" Label="Back" Click="AppBarButton_Click"  />
-            <AppBarButton x:Name="cmdBtnSave" Icon="Save" Label="Save" Command="{Binding InsertOrUpdateNotaCommand}" PointerEntered="AppBarButton_PointerEntered"  />
-            <AppBarButton Icon="Pin" Label="Pin to Start" Command="{Binding PinToStartCommand}" />
-            <AppBarButton Icon="Mail" Label="Send by email"  Command="{Binding SendByEmailCommand}" />
-            <AppBarButton Icon="Delete" Label="Delete"  Command="{Binding DeleteNotaCommand}">
+        <CommandBar x:Name="BottomCommandBar" VerticalAlignment="Bottom" Opened="BottomCommandBar_Opened" Closed="BottomCommandBar_Closed">
+            <AppBarButton x:Name="cmdBtnBack" x:Uid="cmdBtnBack" Icon="Back" Label="Back" Click="AppBarButton_Click"  />
+            <AppBarButton x:Name="cmdBtnSave" x:Uid="cmdBtnSave" Icon="Save" Label="Save" Command="{Binding InsertOrUpdateNotaCommand}" PointerEntered="AppBarButton_PointerEntered"  />
+            <AppBarButton x:Name="cmdBtnPin" x:Uid="cmdBtnPin" Icon="Pin" Label="Pin to Start" Command="{Binding PinToStartCommand}" />
+            <AppBarButton x:Name="cmdBtnMail" x:Uid="cmdBtnMail" Icon="Mail" Label="Send by email"  Command="{Binding SendByEmailCommand}" />
+            <AppBarButton x:Name="cmdBtnDelete" x:Uid="cmdBtnDelete" Icon="Delete" Label="Delete"  Command="{Binding DeleteNotaCommand}">
                 <i:Interaction.Behaviors>
                     <core:DataTriggerBehavior Binding="{Binding AuxNota.Id}" ComparisonCondition="Equal" Value="0">
                         <core:ChangePropertyAction PropertyName="IsEnabled" Value="False"/>
@@ -134,7 +166,7 @@
                         <Setter Target="gridNota.Padding"
                                 Value="10,40" />
                         <Setter Target="gridNota.Margin"
-                                Value="10,40,10,70" />
+                                Value="10,40,10,100" />
                         <Setter Target="StckPanel.Margin"
                                 Value="0,-30,0,0" />
                     </VisualState.Setters>

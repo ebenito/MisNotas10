@@ -5,7 +5,9 @@ using OneDriveSimple;
 using SQLite.Net;
 using SQLite.Net.Platform.WinRT;
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Windows.ApplicationModel;
 using Windows.ApplicationModel.Activation;
 using Windows.ApplicationModel.Store;
@@ -88,6 +90,7 @@ namespace MyNotes10
             using (var conn = new SQLiteConnection(new SQLitePlatformWinRT(), DbConnectionString))
             {
                 conn.CreateTable<Nota>();
+                EnsureNotasSchema(conn);
 
 #if DEBUG
                 Nota nota = new Nota
@@ -97,7 +100,10 @@ namespace MyNotes10
                     Fecha = DateTime.Now,
                     Detalle = "Welcome to MyNotes for Windows 10. Now MyNotes it's an UWP App, that's mean that you can run it in your Phone, Tablet and PC, under Windows 10. Enjoy it!",
                     FSize = 22,
-                    CFondo = "#ED341D"
+                    CFondo = "#ED341D",
+                    Categoria = "General",
+                    ParentId = 0,
+                    IsDeleted = false
                 };
 
                 var i = conn.InsertOrReplace(nota);
@@ -108,6 +114,9 @@ namespace MyNotes10
                 nota.Detalle = "Ingredients: \n\n 500g new potato \n 1 onion, preferably white \n 150ml extra-virgin olive oil \n\n 3 tbsp chopped flatleaf parsley \n 6 eggs\n\n Method \n Scrape the potatoes or leave the skins on, if you prefer. Cut them into thick slices. Chop the onion. \n Heat the oil in a large frying pan, add the potatoes and onion and stew gently, partially covered, for 30 minutes, stirring occasionally until the potatoes are softened. Strain the potatoes and onions through a colander into a large bowl (set the strained oil aside). \n Beat the eggs separately, then stir into the potatoes with the parsley and plenty of salt and pepper. Heat a little of the strained oil in a smaller pan. Tip everything into the pan and cook on a moderate heat, using a spatula to shape the omelette into a cushion.  \n When almost set, invert on a plate and slide back into the pan and cook a few more minutes. Invert twice more, cooking the omelette briefly each time and pressing the edges to keep the cushion shape. Slide on to a plate and cool for 10 minutes before serving.";
                 nota.FSize = 15;
                 nota.CFondo = "#ED341D";
+                nota.Categoria = "Recetas";
+                nota.ParentId = 0;
+                nota.IsDeleted = false;
 
                 i = conn.InsertOrReplace(nota);
 
@@ -117,6 +126,9 @@ namespace MyNotes10
                 nota.Detalle = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam quis lectus nisl. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Duis suscipit lobortis magna, nec varius turpis aliquet sit amet. Donec nunc nisl, faucibus nec tellus a, dignissim porttitor odio. Duis quis rhoncus orci. Morbi a suscipit nulla. Fusce tristique rutrum maximus. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus eu turpis finibus, semper elit quis, rutrum erat. Curabitur ornare volutpat sapien eget mattis. Fusce bibendum ligula enim, sed facilisis nisl bibendum id. ";
                 nota.FSize = 22;
                 nota.CFondo = "#ED341D";
+                nota.Categoria = "General";
+                nota.ParentId = 1;
+                nota.IsDeleted = false;
 
                 i = conn.InsertOrReplace(nota);
 #endif
@@ -249,6 +261,30 @@ namespace MyNotes10
             }
         }
 
+        private static void EnsureNotasSchema(SQLiteConnection conn)
+        {
+            var columns = new HashSet<string>(
+                conn.Query<SQLiteTableColumnInfo>("PRAGMA table_info(Nota);").Select(c => c.name),
+                StringComparer.OrdinalIgnoreCase);
+
+            EnsureColumn(conn, columns, "Categoria", "ALTER TABLE Nota ADD COLUMN Categoria TEXT;");
+            EnsureColumn(conn, columns, "ParentId", "ALTER TABLE Nota ADD COLUMN ParentId INTEGER NOT NULL DEFAULT 0;");
+            EnsureColumn(conn, columns, "IsDeleted", "ALTER TABLE Nota ADD COLUMN IsDeleted INTEGER NOT NULL DEFAULT 0;");
+        }
+
+        private static void EnsureColumn(SQLiteConnection conn, HashSet<string> columns, string columnName, string sql)
+        {
+            if (!columns.Contains(columnName))
+            {
+                conn.Execute(sql);
+                columns.Add(columnName);
+            }
+        }
+
+        private class SQLiteTableColumnInfo
+        {
+            public string name { get; set; }
+        }
 
 
         private void InitializeLanguage()

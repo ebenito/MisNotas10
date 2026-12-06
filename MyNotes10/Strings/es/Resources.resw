@@ -88,6 +88,54 @@
   <data name="MenuValorar" xml:space="preserve">
     <value>Valora esta App</value>
   </data>
+  <data name="MenuEnviarDatos" xml:space="preserve">
+    <value>Enviar datos</value>
+  </data>
+  <data name="MenuPapelera" xml:space="preserve">
+    <value>Papelera</value>
+  </data>
+  <data name="MenuSubnota" xml:space="preserve">
+    <value>Nueva subnota</value>
+  </data>
+  <data name="CategoryAll" xml:space="preserve">
+    <value>Todas las categorías</value>
+  </data>
+  <data name="ParentNone" xml:space="preserve">
+    <value>(Sin nota padre)</value>
+  </data>
+  <data name="ExitTrash" xml:space="preserve">
+    <value>Salir de papelera</value>
+  </data>
+  <data name="GN_Category.Header" xml:space="preserve">
+    <value>Categoría</value>
+  </data>
+  <data name="GN_Parent.Header" xml:space="preserve">
+    <value>Nota padre</value>
+  </data>
+  <data name="MsgSaveBeforeSend" xml:space="preserve">
+    <value>Antes de enviar la nota, debe guardarla.</value>
+  </data>
+  <data name="MsgSaveBeforePin" xml:space="preserve">
+    <value>Antes de anclar la nota, debe guardarla.</value>
+  </data>
+  <data name="MsgPinSuccess" xml:space="preserve">
+    <value>Se ha anclado correctamente la nota al menú de inicio.</value>
+  </data>
+  <data name="cmdBtnBack.Label" xml:space="preserve">
+    <value>Atrás</value>
+  </data>
+  <data name="cmdBtnSave.Label" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="cmdBtnPin.Label" xml:space="preserve">
+    <value>Anclar a Inicio</value>
+  </data>
+  <data name="cmdBtnMail.Label" xml:space="preserve">
+    <value>Enviar por correo</value>
+  </data>
+  <data name="cmdBtnDelete.Label" xml:space="preserve">
+    <value>Borrar</value>
+  </data>
   <data name="MsgErrorGeneral" xml:space="preserve">
     <value>Ha ocurrido un error:</value>
     <comment>GENERAL</comment>

@@ -54,8 +54,7 @@ namespace MyNotes10.Views
             item1.Click += mflyoutEditar_Click;
 
             item2.Text = traduce("B_BorrarNota");
-            item2.Command = vm.DeleteNotaCommand;  //"{Binding MainPageViewModel.DeleteNotaCommand, Source={StaticResource Locator}}";
-            item2.Click += Item2_Click;
+            item2.Command = vm.DeleteNotaCommand;
 
             mnu.Items.Add(item2);
             lstNotas.ContextFlyout = mnu;
@@ -63,6 +62,8 @@ namespace MyNotes10.Views
         
         private void mflyoutEditar_Click(object sender, RoutedEventArgs e)
         {
+            SyncSelectionWithViewModel();
+
             if (App.SelNota == 0)
             {
                 ContentDialog messageDialog = new ContentDialog()
@@ -76,38 +77,8 @@ namespace MyNotes10.Views
             }
             else
             {
-                this.Frame.Navigate(typeof(GestionNota), "edit");
+                this.Frame.Navigate(typeof(GestionNota), "Edit");
             }
-        }
-
-        private void Item2_Click(object sender, RoutedEventArgs e)
-        {
-            if (App.SelNota == 0)
-            {
-                ContentDialog messageDialog = new ContentDialog()
-                {
-                    Title = traduce("NameApp"),
-                    Content = traduce("MsgNoNotaEditarNoAbre")
-                };
-
-                messageDialog.PrimaryButtonText = "OK";
-                var res = messageDialog.ShowAsync();
-            }
-            //else
-            //{
-            //    String path = App.DbConnectionString;
-            //    Nota nota = ((MyNotes10.Models.Nota)lstNotas.SelectedItem);
-            //    using (var conn = new SQLiteConnection(new SQLitePlatformWinRT(), path))
-            //    {
-            //        conn.RunInTransaction(() =>
-            //        {
-            //            conn.Delete(nota);
-            //        });
-            //    }
-
-            //    this.Frame.Navigate(typeof(MainPage)); //Recargar la lista
-            //}
-               
         }
 
         private void MainPage_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -139,6 +110,15 @@ namespace MyNotes10.Views
             (this.DataContext as ViewModelBase).Menu.Add(myItem);
 
             myItem = new MenuItem() { Glyph = "", Text = traduce("MenuBackup"), NavigationDestination = typeof(BackupOneDrive), Param = "Backup" };
+            (this.DataContext as ViewModelBase).Menu.Add(myItem);
+
+            myItem = new MenuItem() { Glyph = "", Text = traduce("MenuEnviarDatos"), Command = (DataContext as MainPageViewModel).SendSelectedNotaCommand };
+            (this.DataContext as ViewModelBase).Menu.Add(myItem);
+
+            myItem = new MenuItem() { Glyph = "\uEF90", Text = traduce("MenuSubnota"), Command = (DataContext as MainPageViewModel).CreateChildNotaCommand };
+            (this.DataContext as ViewModelBase).Menu.Add(myItem);
+
+            myItem = new MenuItem() { Glyph = "\uE107", Text = traduce("MenuPapelera"), Command = (DataContext as MainPageViewModel).ToggleTrashModeCommand };
             (this.DataContext as ViewModelBase).Menu.Add(myItem);
 
             myItem = new MenuItem() { Glyph = "", Text = traduce("MenuValorar"), Command = (DataContext as MainPageViewModel).OpenStoreCommand };
@@ -192,6 +172,57 @@ namespace MyNotes10.Views
             var res = messageDialog.ShowAsync();
         }
 
-       
+        private void lstNotas_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            SyncSelectionWithViewModel();
+        }
+
+        private void lstNotas_RightTapped(object sender, RightTappedRoutedEventArgs e)
+        {
+            SelectNoteFromSource(e.OriginalSource as DependencyObject);
+            SyncSelectionWithViewModel();
+        }
+
+        private void lstNotas_Holding(object sender, HoldingRoutedEventArgs e)
+        {
+            SelectNoteFromSource(e.OriginalSource as DependencyObject);
+            SyncSelectionWithViewModel();
+        }
+
+        private void SelectNoteFromSource(DependencyObject source)
+        {
+            var current = source;
+            while (current != null)
+            {
+                var frameworkElement = current as FrameworkElement;
+                if (frameworkElement?.DataContext is Nota nota)
+                {
+                    lstNotas.SelectedItem = nota;
+                    return;
+                }
+
+                current = VisualTreeHelper.GetParent(current);
+            }
+        }
+
+        private void SyncSelectionWithViewModel()
+        {
+            var vm = DataContext as MainPageViewModel;
+            if (vm == null)
+            {
+                return;
+            }
+
+            if (lstNotas.SelectedItem is Nota nota)
+            {
+                vm.AuxNota = nota;
+                App.SelNota = nota.Id;
+            }
+            else
+            {
+                vm.AuxNota = new Nota();
+                App.SelNota = 0;
+            }
+        }
     }
 }

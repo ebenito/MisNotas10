@@ -4,6 +4,8 @@ using MyNotes10.Services.NavigationService;
 using MyNotes10.Services.NotaService;
 using MyNotes10.ViewModels.Base;
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -25,6 +27,8 @@ namespace MyNotes10.ViewModels
         private INotaService _notaService;
         private INavigationService _navigationService;
         private Nota auxNota = new Nota();
+        private ObservableCollection<Nota> parentCandidates = new ObservableCollection<Nota>();
+        private ObservableCollection<string> categories = new ObservableCollection<string>();
 
         //private int id;
         //private string asunto;
@@ -40,6 +44,26 @@ namespace MyNotes10.ViewModels
             {
                 auxNota = value;
                 App.SelNota = (auxNota != null) ? auxNota.Id : 0;
+                RaisePropertyChanged();
+            }
+        }
+
+        public ObservableCollection<Nota> ParentCandidates
+        {
+            get { return parentCandidates; }
+            set
+            {
+                parentCandidates = value;
+                RaisePropertyChanged();
+            }
+        }
+
+        public ObservableCollection<string> Categories
+        {
+            get { return categories; }
+            set
+            {
+                categories = value;
                 RaisePropertyChanged();
             }
         }
@@ -128,14 +152,26 @@ namespace MyNotes10.ViewModels
             _navigationService = navigationService;
         }
 
-        private void NuevaNota()
-        {            
+        private void NuevaNota(int parentId = 0)
+        {
             AuxNota = null;
             AuxNota = new Nota();
 
             AuxNota.Fecha = DateTime.Now;
             AuxNota.FSize = 22;
             AuxNota.CFondo = "#ED341D";
+            AuxNota.Categoria = "General";
+            AuxNota.ParentId = parentId;
+            AuxNota.IsDeleted = false;
+
+            LoadParentCandidates(0);
+            LoadCategories();
+
+            if (parentId > 0)
+            {
+                AuxNota.ParentId = parentId;
+                RaisePropertyChanged(nameof(AuxNota));
+            }
         }
 
 
@@ -146,27 +182,41 @@ namespace MyNotes10.ViewModels
         
         public async override Task OnNavigatedTo(NavigationEventArgs args)
         {
-            if (args.Parameter.ToString() == "Edit" && App.SelNota == 0)
+            LoadParentCandidates(0);
+            LoadCategories();
+
+            var parameter = args.Parameter?.ToString() ?? "New";
+            var isNewChild = parameter.StartsWith("NewChild:", StringComparison.OrdinalIgnoreCase);
+
+            if (parameter == "Edit" && App.SelNota == 0)
             {
                 _dialogService.ShowMessage(traduce("MsgNoNotaEditar"), traduce("NameApp"));
                 if (((Windows.UI.Xaml.Controls.Frame)Windows.UI.Xaml.Window.Current.Content).CanGoBack)
                 {
-                    // _navigationService.Navigate(typeof(MyNotes10.Views.MainPage));
                     AppFrame.Navigate(typeof(MyNotes10.Views.MainPage));
                 }
                 else
                 {
                     App.HasError = true;
                 }
+
+                return;
             }
 
-            if ((string)args.Parameter == "New")
+            if (parameter == "New" || isNewChild)
             {
                 MsgAccionActual = traduce("LabelAccionNueva");
                 if (await CheckIfIsCanAddNewNoteAsync())
                 {
                     App.SelNota = 0;
-                    NuevaNota();
+                    var parentId = 0;
+
+                    if (isNewChild)
+                    {
+                        int.TryParse(parameter.Replace("NewChild:", string.Empty), out parentId);
+                    }
+
+                    NuevaNota(parentId);
                 }
                 else
                 {
@@ -179,16 +229,15 @@ namespace MyNotes10.ViewModels
                 if (App.SelNota > 0)
                 {
                     AuxNota = _notaService.GetNota(App.SelNota);
+                    LoadParentCandidates(AuxNota.Id);
+                    LoadCategories();
                 }
-
             }
-
-            // return null;
         }
 
         async Task<bool> CheckIfIsCanAddNewNoteAsync()
         {
-            if ((App.Current as App).IsTrial)
+            if (!(App.Current as App).IsTrial)
             {
                 var messageDialog = new MessageDialog(traduce("MsgTrial"), traduce("TituloTrial"));
                 messageDialog.Commands.Add(new Windows.UI.Popups.UICommand(traduce("txtSi")) { Id = 0 });
@@ -226,6 +275,75 @@ namespace MyNotes10.ViewModels
         }
 
 
+
+        private void LoadParentCandidates(int excludedId)
+        {
+            var all = _notaService.GetNotas();
+            var excluded = new HashSet<int>();
+
+            if (excludedId > 0)
+            {
+                excluded = new HashSet<int>(GetDescendantIds(all, excludedId));
+                excluded.Add(excludedId);
+            }
+
+            var items = all
+                .Where(n => !excluded.Contains(n.Id))
+                .Select(n => new Nota
+                {
+                    Id = n.Id,
+                    Asunto = n.Asunto,
+                    TreeLevel = n.TreeLevel
+                })
+                .ToList();
+
+            items.Insert(0, new Nota { Id = 0, Asunto = traduce("ParentNone"), TreeLevel = 0 });
+            ParentCandidates = new ObservableCollection<Nota>(items);
+
+            if (AuxNota != null && !ParentCandidates.Any(x => x.Id == AuxNota.ParentId))
+            {
+                AuxNota.ParentId = 0;
+                RaisePropertyChanged(nameof(AuxNota));
+            }
+        }
+
+        private void LoadCategories()
+        {
+            var all = _notaService.GetCategorias();
+            if (AuxNota != null && !string.IsNullOrWhiteSpace(AuxNota.Categoria) && !all.Contains(AuxNota.Categoria))
+            {
+                all.Add(AuxNota.Categoria);
+            }
+
+            if (!all.Contains("General"))
+            {
+                all.Insert(0, "General");
+            }
+
+            Categories = new ObservableCollection<string>(all.Distinct().OrderBy(x => x));
+        }
+
+        private static List<int> GetDescendantIds(List<Nota> allNotes, int rootId)
+        {
+            var result = new List<int>();
+            var queue = new Queue<int>();
+            queue.Enqueue(rootId);
+
+            while (queue.Count > 0)
+            {
+                var current = queue.Dequeue();
+                foreach (var childId in allNotes.Where(n => n.ParentId == current).Select(n => n.Id))
+                {
+                    if (!result.Contains(childId))
+                    {
+                        result.Add(childId);
+                        queue.Enqueue(childId);
+                    }
+                }
+            }
+
+            return result;
+        }
 
         string traduce(string cadena)
         {
@@ -283,7 +401,7 @@ namespace MyNotes10.ViewModels
                 }
                 else
                 {
-                    _dialogService.ShowMessage("Note created successfully.", traduce("NameApp"));
+                    _dialogService.ShowMessage(traduce("MsgNotaCreada"), traduce("NameApp"));
                 }
             }
             catch (Exception ex)
@@ -314,7 +432,7 @@ namespace MyNotes10.ViewModels
         {
             if (AuxNota.Id == 0)
             {
-                _dialogService.ShowMessage("Before send the note you must save it.", traduce("NameApp"));
+                _dialogService.ShowMessage(traduce("MsgSaveBeforeSend"), traduce("NameApp"));
             }
             else
             {
@@ -380,7 +498,7 @@ namespace MyNotes10.ViewModels
                 //AÑADO DETALLES:
                 if (AuxNota.Id == 0)
                 {
-                    _dialogService.ShowMessage("Before anchor the note you must save it.", traduce("NameApp"));
+                    _dialogService.ShowMessage(traduce("MsgSaveBeforePin"), traduce("NameApp"));
                 }
                 else
                 { 
@@ -411,7 +529,7 @@ namespace MyNotes10.ViewModels
 
                     if (_deviceFamily.Equals("Mobile"))
                     {
-                        _dialogService.ShowMessage("Se ha anclado correctamente la nota al menú de inicio", traduce("NameApp"));
+                        _dialogService.ShowMessage(traduce("MsgPinSuccess"), traduce("NameApp"));
                     }      
                 }                          
             }
