@@ -3,6 +3,8 @@ using MyNotes10.Services.DialogService;
 using MyNotes10.Views;
 using OneDriveSimple;
 using SQLite.Net;
+using Microsoft.ApplicationInsights;
+using Microsoft.ApplicationInsights.Extensibility;
 using SQLite.Net.Platform.WinRT;
 using System;
 using System.Collections.Generic;
@@ -33,6 +35,9 @@ namespace MyNotes10
         LicenseInformation licenseInformation;
         //private IDialogService _dialogService;
 
+        private static readonly string TelemetryConnectionString = TryGetTelemetryConnectionString();
+        private static readonly TelemetryClient TelemetryClient = CreateTelemetryClient();
+        private static readonly bool IsTelemetryEnabled = !string.IsNullOrWhiteSpace(TelemetryConnectionString);
 
         public OneDriveService ServiceInstance
         {
@@ -46,10 +51,6 @@ namespace MyNotes10
         /// </summary>
         public App()
         {
-            Microsoft.ApplicationInsights.WindowsAppInitializer.InitializeAsync(
-                Microsoft.ApplicationInsights.WindowsCollectors.Metadata |
-                Microsoft.ApplicationInsights.WindowsCollectors.Session);
-
             this.InitializeComponent();
             this.Suspending += OnSuspending;
 
@@ -178,10 +179,11 @@ namespace MyNotes10
                 
                 // Asegurarse de que la ventana actual está activa.
                 Window.Current.Activate();
+                TrackAppLaunched(e.TileId, IsTrial);
             }
 
 
-           InitializeLanguage();
+            InitializeLanguage();
         }
 
         // https://docs.microsoft.com/es-es/windows/uwp/monetize/exclude-or-limit-features-in-a-trial-version-of-your-app
@@ -240,6 +242,10 @@ namespace MyNotes10
         {
             var deferral = e.SuspendingOperation.GetDeferral();
             //TODO: Guardar el estado de la aplicación y detener toda actividad en segundo plano
+            if (IsTelemetryEnabled)
+            {
+                TelemetryClient.Flush();
+            }
             deferral.Complete();
         }
 
@@ -259,6 +265,50 @@ namespace MyNotes10
             {
                 return Path.Combine(ApplicationData.Current.LocalFolder.Path, "Storage.sqlite");
             }
+        }
+
+        private static TelemetryClient CreateTelemetryClient()
+        {
+            if (string.IsNullOrWhiteSpace(TelemetryConnectionString))
+            {
+                System.Diagnostics.Debug.WriteLine("Application Insights deshabilitado: no hay ConnectionString en ApplicationData.Current.LocalSettings[\"ApplicationInsightsConnectionString\"].");
+                return null;
+            }
+
+            var telemetryConfiguration = TelemetryConfiguration.CreateDefault();
+            telemetryConfiguration.ConnectionString = TelemetryConnectionString;
+
+            var telemetryClient = new TelemetryClient(telemetryConfiguration);
+            telemetryClient.Context.Component.Version = GetAppVersion();
+
+            return telemetryClient;
+        }
+
+        private static string TryGetTelemetryConnectionString()
+        {
+            if (ApplicationData.Current.LocalSettings.Values.TryGetValue("ApplicationInsightsConnectionString", out object value) && value is string connectionString)
+            {
+                return connectionString.Trim();
+            }
+
+            return string.Empty;
+        }
+
+        private static void TrackAppLaunched(string tileId, bool isTrial)
+        {
+            if (!IsTelemetryEnabled)
+            {
+                return;
+            }
+
+            TelemetryClient.TrackEvent(
+                "AppLaunched",
+                new Dictionary<string, string>
+                {
+                    ["TileId"] = string.IsNullOrWhiteSpace(tileId) ? "App" : tileId,
+                    ["IsTrial"] = isTrial.ToString(),
+                    ["AppVersion"] = GetAppVersion()
+                });
         }
 
         private static void EnsureNotasSchema(SQLiteConnection conn)

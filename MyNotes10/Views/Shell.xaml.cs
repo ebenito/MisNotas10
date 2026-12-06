@@ -55,7 +55,6 @@ namespace MyNotes10.Views
                 App.IsMenuVisible = MySplitView.IsPaneOpen;
                 UpdateHamburgerBackground();
 
-
                 //QuitaLogoSiApaisado();
                 //string x = MySplitView.IsPaneOpen ? "Sí" : "No";
                 //System.Diagnostics.Debug.WriteLine("MySplitView_LayoutUpdated: " +  x);

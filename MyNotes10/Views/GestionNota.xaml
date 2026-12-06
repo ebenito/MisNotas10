@@ -8,8 +8,6 @@
     xmlns:base="using:MyNotes10.Views.Base"
     xmlns:CustomTriggers="using:MyNotes10.CustomTriggers"
     xmlns:Converters="using:MyNotes10.Converters"  
-    xmlns:i="using:Microsoft.Xaml.Interactivity"
-    xmlns:core="using:Microsoft.Xaml.Interactions.Core"
     x:Class="MyNotes10.Views.GestionNota"
     mc:Ignorable="d"
     SizeChanged="pageBase_SizeChanged" >
@@ -126,16 +124,7 @@
             <AppBarButton x:Name="cmdBtnSave" x:Uid="cmdBtnSave" Icon="Save" Label="Save" Command="{Binding InsertOrUpdateNotaCommand}" PointerEntered="AppBarButton_PointerEntered"  />
             <AppBarButton x:Name="cmdBtnPin" x:Uid="cmdBtnPin" Icon="Pin" Label="Pin to Start" Command="{Binding PinToStartCommand}" />
             <AppBarButton x:Name="cmdBtnMail" x:Uid="cmdBtnMail" Icon="Mail" Label="Send by email"  Command="{Binding SendByEmailCommand}" />
-            <AppBarButton x:Name="cmdBtnDelete" x:Uid="cmdBtnDelete" Icon="Delete" Label="Delete"  Command="{Binding DeleteNotaCommand}">
-                <i:Interaction.Behaviors>
-                    <core:DataTriggerBehavior Binding="{Binding AuxNota.Id}" ComparisonCondition="Equal" Value="0">
-                        <core:ChangePropertyAction PropertyName="IsEnabled" Value="False"/>
-                    </core:DataTriggerBehavior>
-                    <core:DataTriggerBehavior Binding="{Binding AuxNota.Id}" ComparisonCondition="NotEqual" Value="0">
-                        <core:ChangePropertyAction PropertyName="IsEnabled" Value="True"/>
-                    </core:DataTriggerBehavior>
-                </i:Interaction.Behaviors>
-            </AppBarButton>
+            <AppBarButton x:Name="cmdBtnDelete" x:Uid="cmdBtnDelete" Icon="Delete" Label="Delete" Command="{Binding DeleteNotaCommand}" IsEnabled="{Binding CanDeleteNota}" />
 
             <!--<CommandBar.SecondaryCommands>
                 <AppBarButton Icon="Like" Label="Like" />

@@ -9,11 +9,14 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using System.Security;
 using Windows.ApplicationModel.Email;
 using Windows.ApplicationModel.Resources.Core;
 using Windows.UI;
+using Windows.Foundation;
 using Windows.UI.Notifications;
 using Windows.UI.Popups;
+using Windows.UI.Xaml;
 using Windows.UI.StartScreen;
 using Windows.UI.Xaml.Navigation;
 
@@ -45,7 +48,13 @@ namespace MyNotes10.ViewModels
                 auxNota = value;
                 App.SelNota = (auxNota != null) ? auxNota.Id : 0;
                 RaisePropertyChanged();
+                RaisePropertyChanged(nameof(CanDeleteNota));
             }
+        }
+
+        public bool CanDeleteNota
+        {
+            get { return AuxNota != null && AuxNota.Id > 0; }
         }
 
         public ObservableCollection<Nota> ParentCandidates
@@ -237,7 +246,7 @@ namespace MyNotes10.ViewModels
 
         async Task<bool> CheckIfIsCanAddNewNoteAsync()
         {
-            if (!(App.Current as App).IsTrial)
+            if ((App.Current as App).IsTrial)
             {
                 var messageDialog = new MessageDialog(traduce("MsgTrial"), traduce("TituloTrial"));
                 messageDialog.Commands.Add(new Windows.UI.Popups.UICommand(traduce("txtSi")) { Id = 0 });
@@ -394,7 +403,8 @@ namespace MyNotes10.ViewModels
             try
             {
                 _notaService.InsertOrUpdateNota(AuxNota);
-                
+                RaisePropertyChanged(nameof(CanDeleteNota));
+
                 if (App.SelNota > 0)
                 {
                     _dialogService.ShowMessage(traduce("MsgNotaActualizada"), traduce("NameApp"));
@@ -463,10 +473,18 @@ namespace MyNotes10.ViewModels
         {
             try
             {
+                if (AuxNota.Id == 0)
+                {
+                    _dialogService.ShowMessage(traduce("MsgSaveBeforePin"), traduce("NameApp"));
+                    return;
+                }
+
+                bool isWindows11 = IsWindows11OrNewer();
+
                 // Prepare the images for our tile to be pinned.
                 string tileID = AuxNota.Id.ToString();
                 // Uri square150x150Logo = new Uri("ms-appx:///Assets/Imagenes/Square150x150Tile.png"); 
-                Uri square150x150Logo = new Uri("ms-appx:///Assets/Imagenes/" + traduce("ImgTileMediano"));
+                Uri square150x150Logo = new Uri("ms-appx:///Assets/Imagenes/" + (isWindows11 ? GetRandomWindows11Icon() : traduce("ImgTileMediano")));
                 Uri wide310x150Logo = new Uri("ms-appx:///Assets/Imagenes/Wide310x150Tile.png");
 
                 // During creation of the secondary tile, an application may set additional arguments on the tile that will be passed in during activation.
@@ -474,43 +492,83 @@ namespace MyNotes10.ViewModels
                 string tileActivationArguments = tileID; // + " WasPinnedAt=" + DateTime.Now.ToLocalTime().ToString();
 
                 // Create a Secondary tile with all the required properties and sets perfered size to Wide310x150.
+                string noteName = AuxNota.Asunto;
+                if (string.IsNullOrWhiteSpace(noteName))
+                {
+                    noteName = traduce("NameApp");
+                }
+                if (noteName.Length > 64)
+                {
+                    noteName = noteName.Substring(0, 64).TrimEnd();
+                }
+
+                string tileDisplayName = isWindows11
+                    ? noteName
+                    : traduce("NameApp");
+
                 SecondaryTile secondaryTile = new SecondaryTile(tileID,
-                                                                traduce("NameApp"),
+                                                                tileDisplayName,
                                                                 tileActivationArguments,
                                                                 square150x150Logo,
                                                                 TileSize.Square150x150);
 
-                // Adding the wide tile logo.
-                secondaryTile.VisualElements.Wide310x150Logo = wide310x150Logo;
+                // Adding the wide tile logo only for legacy live-tile modes.
+                if (!isWindows11)
+                {
+                    secondaryTile.VisualElements.Wide310x150Logo = wide310x150Logo;
+                }
 
-                // The display of the app name can be controlled for each tile size.
-                secondaryTile.VisualElements.ShowNameOnSquare150x150Logo = true;
-                secondaryTile.VisualElements.ShowNameOnWide310x150Logo = true;
+                // On Windows 11, use the note title as the shortcut name and icon label.
+                if (isWindows11)
+                {
+                    secondaryTile.VisualElements.Square44x44Logo = square150x150Logo;
+                    secondaryTile.VisualElements.Square71x71Logo = square150x150Logo;
+                    secondaryTile.VisualElements.ShowNameOnSquare150x150Logo = true;
+                    secondaryTile.VisualElements.ShowNameOnWide310x150Logo = false;
+                }
+                else
+                {
+                    // The display of the app name can be controlled for each tile size.
+                    secondaryTile.VisualElements.ShowNameOnSquare150x150Logo = true;
+                    secondaryTile.VisualElements.ShowNameOnWide310x150Logo = true;
+                }
 
                 // Specify a foreground text value.
                 // The tile background color is inherited from the parent unless a separate value is specified.
                 secondaryTile.VisualElements.ForegroundText = ForegroundText.Dark;
                 secondaryTile.VisualElements.BackgroundColor = GetRandomColor();
 
-                await secondaryTile.RequestCreateAsync();
-
-
-                //AÑADO DETALLES:
-                if (AuxNota.Id == 0)
+                bool pinSucceeded;
+                if (SecondaryTile.Exists(tileID))
                 {
-                    _dialogService.ShowMessage(traduce("MsgSaveBeforePin"), traduce("NameApp"));
+                    pinSucceeded = await secondaryTile.UpdateAsync();
                 }
                 else
-                { 
+                {
+                    Rect appBounds = Window.Current.Bounds;
+                    Point invocationPoint = new Point(appBounds.Width / 2, appBounds.Height / 2);
+                    pinSucceeded = await secondaryTile.RequestCreateAsync(invocationPoint);
+                }
+
+                if (!pinSucceeded)
+                {
+                    await ShowPinMessageAsync("Windows no ha permitido añadir o actualizar el acceso directo.", false);
+                    return;
+                }
+
+
+                // Legacy live-tile content is intentionally not applied to Windows 11 shortcuts.
+                if (!isWindows11)
+                {
                     string tileXmlString = "<tile>"
                                         + "<visual version='2'>"
                                         + "<binding template='TileWide' branding='nameAndLogo'>"
-                                        + "<text hint-style='subtitle' hint-align='center'>" + AuxNota.Asunto + "</text>"
-                                        + "<text hint-style='captionSubtle' hint-wrap='true'>" + AuxNota.Detalle.Replace("\r\n", " - ") + "</text>"
+                                        + "<text hint-style='subtitle' hint-align='center'>" + SecurityElement.Escape(AuxNota.Asunto) + "</text>"
+                                        + "<text hint-style='captionSubtle' hint-wrap='true'>" + SecurityElement.Escape(AuxNota.Detalle.Replace("\r\n", " - ")) + "</text>"
                                         + "</binding>"
                                         + "<binding template='TileSquare150x150Text04' fallback='TileSquareText04' branding='none'>"
                                         + "<image placement='peek' src='Assets/Imagenes/" + traduce("ImgTileMediano") + "' />"
-                                        + "<text id='1'>" + AuxNota.Asunto + ": " + AuxNota.Detalle + "</text>"
+                                        + "<text id='1'>" + SecurityElement.Escape(AuxNota.Asunto + ": " + AuxNota.Detalle) + "</text>"
                                         + "</binding>"
                                         + "</visual>"
                                         + "</tile>";
@@ -521,22 +579,77 @@ namespace MyNotes10.ViewModels
 
                     // Send the notification to the secondary tile by creating a secondary tile updater
                     TileUpdateManager.CreateTileUpdaterForSecondaryTile(tileID).Update(tile);
+                }
 
-                    string _deviceFamily;
+                string _deviceFamily;
 
-                    var qualifiers = ResourceContext.GetForCurrentView().QualifierValues;
-                    _deviceFamily = qualifiers.First(q => q.Key.Equals("DeviceFamily")).Value;
+                var qualifiers = ResourceContext.GetForCurrentView().QualifierValues;
+                _deviceFamily = qualifiers.First(q => q.Key.Equals("DeviceFamily")).Value;
 
-                    if (_deviceFamily.Equals("Mobile"))
-                    {
-                        _dialogService.ShowMessage(traduce("MsgPinSuccess"), traduce("NameApp"));
-                    }      
-                }                          
+                await ShowPinMessageAsync("La nota " + (string.IsNullOrWhiteSpace(noteName) ? traduce("NameApp") : "'" + noteName + "'") + " se ha anclado correctamente.", true);
             }
             catch (Exception ex)
             {
-                _dialogService.ShowMessage(traduce("MsgErrorGeneral") + " " + ex.Message, traduce("NameApp"));
+                string failureMessage;
+                if ((uint)ex.HResult == 0x800710E0)
+                {
+                    failureMessage = "Windows ha rechazado la solicitud para anclar la nota. Comprueba que la política de Inicio permite mostrar aplicaciones ancladas y que Windows no tenga activado el modo restringido de cuenta.";
+                }
+                else
+                {
+                    failureMessage = "No se ha podido anclar la nota: " + ex.Message + " (0x" + ex.HResult.ToString("X8") + ")";
+                }
+
+                await ShowPinMessageAsync(failureMessage, false);
             }
+        }
+
+
+        private async Task ShowPinMessageAsync(string message, bool success)
+        {
+            string title = success
+                ? "Nota anclada"
+                : "No se ha podido anclar la nota";
+
+            var messageDialog = new MessageDialog(message, title);
+            messageDialog.Commands.Add(new UICommand("Aceptar") { Id = 0 });
+            messageDialog.DefaultCommandIndex = 0;
+            messageDialog.CancelCommandIndex = 0;
+
+            await messageDialog.ShowAsync();
+        }
+
+
+        private bool IsWindows11OrNewer()
+        {
+            if (Windows.System.Profile.AnalyticsInfo.VersionInfo.DeviceFamily != "Windows.Desktop")
+            {
+                return false;
+            }
+
+            ulong version;
+            if (!ulong.TryParse(Windows.System.Profile.AnalyticsInfo.VersionInfo.DeviceFamilyVersion, out version))
+            {
+                return false;
+            }
+
+            ushort build = (ushort)((version & 0x00000000FFFF0000UL) >> 16);
+            return build >= 22000;
+        }
+
+        private string GetRandomWindows11Icon()
+        {
+            string[] iconNames =
+            {
+                "NoteIcon1.png",
+                "NoteIcon2.png",
+                "NoteIcon3.png",
+                "NoteIcon4.png",
+                "NoteIcon5.png",
+                "NoteIcon6.png"
+            };
+
+            return iconNames[new Random().Next(iconNames.Length)];
         }
 
 
