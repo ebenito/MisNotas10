@@ -106,13 +106,13 @@ namespace MyNotes10.Views
             myItem = new MenuItem() { Glyph = "", Text = traduce("MenuNueva"), NavigationDestination = typeof(GestionNota), Param = "New" };
             (this.DataContext as ViewModelBase).Menu.Add(myItem);
 
-            myItem = new MenuItem() { Glyph = "", Text = traduce("MenuEditar"), NavigationDestination = typeof(GestionNota), Param = "Edit" };
+            myItem = new MenuItem() { Glyph = "\uE104", Text = traduce("MenuEditar"), NavigationDestination = typeof(GestionNota), Param = "Edit" };
             (this.DataContext as ViewModelBase).Menu.Add(myItem);
 
             myItem = new MenuItem() { Glyph = "", Text = traduce("MenuBackup"), NavigationDestination = typeof(BackupOneDrive), Param = "Backup" };
             (this.DataContext as ViewModelBase).Menu.Add(myItem);
 
-            myItem = new MenuItem() { Glyph = "", Text = traduce("MenuEnviarDatos"), Command = (DataContext as MainPageViewModel).SendSelectedNotaCommand };
+            myItem = new MenuItem() { Glyph = "\uE715", Text = traduce("MenuEnviarDatos"), Command = (DataContext as MainPageViewModel).SendSelectedNotaCommand };
             (this.DataContext as ViewModelBase).Menu.Add(myItem);
 
             myItem = new MenuItem() { Glyph = "\uEF90", Text = traduce("MenuSubnota"), Command = (DataContext as MainPageViewModel).CreateChildNotaCommand };
