@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'MyNotes10'">
+	<PackageExtPrefix>appx</PackageExtPrefix>
+  </PropertyGroup>
+</Project>
